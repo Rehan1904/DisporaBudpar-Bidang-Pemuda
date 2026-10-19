@@ -1,0 +1,71 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\AnggotaController;
+use App\Http\Controllers\KegiatanController;
+use App\Http\Controllers\DokumentasiController;
+use App\Http\Controllers\PendaftaranController;
+use App\Http\Controllers\TentangController;
+
+use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\AnggotaController as AdminAnggotaController;
+use App\Http\Controllers\Admin\KegiatanController as AdminKegiatanController;
+use App\Http\Controllers\Admin\DokumentasiController as AdminDokumentasiController;
+use App\Http\Controllers\Admin\PendaftaranController as AdminPendaftaranController;
+use App\Http\Controllers\Admin\ProfilController;
+
+/*
+|--------------------------------------------------------------------------
+| PUBLIC
+|--------------------------------------------------------------------------
+*/
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/anggota', [AnggotaController::class, 'index'])->name('anggota.index');
+
+Route::get('/kegiatan', [KegiatanController::class, 'index'])->name('kegiatan.index');
+Route::get('/kegiatan/{id}', [KegiatanController::class, 'show'])->name('kegiatan.show');
+
+Route::get('/pendaftaran', [PendaftaranController::class, 'index'])->name('pendaftaran.index');
+Route::get('/pendaftaran/{id}', [PendaftaranController::class, 'show'])->name('pendaftaran.show');
+
+Route::get('/dokumentasi', [DokumentasiController::class, 'index'])->name('dokumentasi.index');
+
+Route::get('/tentang', [TentangController::class, 'index'])->name('tentang.index');
+
+/*
+|--------------------------------------------------------------------------
+| ADMIN
+|--------------------------------------------------------------------------
+*/
+Route::prefix('admin')->name('admin.')->group(function () {
+
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    Route::middleware('auth')->group(function () {
+        Route::get('/', fn () => redirect()->route('admin.dashboard'));
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+        Route::resource('anggota', AdminAnggotaController::class)
+            ->except(['show'])
+            ->parameters(['anggota' => 'anggota']);
+
+        Route::resource('kegiatan', AdminKegiatanController::class)
+            ->except(['show'])
+            ->parameters(['kegiatan' => 'kegiatan']);
+
+        Route::resource('dokumentasi', AdminDokumentasiController::class)
+            ->except(['show'])
+            ->parameters(['dokumentasi' => 'dokumentasi']);
+
+        Route::resource('pendaftaran', AdminPendaftaranController::class)
+            ->except(['show'])
+            ->parameters(['pendaftaran' => 'pendaftaran']);
+
+        Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
+        Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
+    });
+});

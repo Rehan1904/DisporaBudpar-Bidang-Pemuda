@@ -1,0 +1,197 @@
+/* =============================================
+   ADMIN PANEL — Portal Pemuda Banjarbaru
+   ============================================= */
+
+:root {
+    --admin-navy: #0f172a;
+    --admin-navy-2: #1e293b;
+    --admin-blue: #1d4ed8;
+    --admin-blue-soft: #dbeafe;
+    --admin-bg: #f8fafc;
+    --admin-sidebar-width: 240px;
+}
+
+body {
+    background: var(--admin-bg);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #1f2937;
+}
+
+/* ---------- SIDEBAR ---------- */
+.admin-sidebar {
+    width: var(--admin-sidebar-width);
+    min-height: 100vh;
+    background: var(--admin-navy);
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 1000;
+}
+
+.admin-sidebar-brand {
+    padding: 1.25rem 1.25rem;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    font-size: 1rem;
+}
+
+.admin-sidebar-brand i {
+    font-size: 1.5rem;
+    color: #60a5fa;
+}
+
+.admin-sidebar-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.5rem 0;
+}
+
+.admin-sidebar-footer {
+    padding: 1rem 1.25rem;
+    border-top: 1px solid rgba(255,255,255,0.08);
+}
+
+/* ---------- NAV ---------- */
+.admin-nav {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.admin-nav-label {
+    padding: 1rem 1.25rem 0.5rem;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+    font-weight: 600;
+}
+
+.admin-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.6rem 1.25rem;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.9rem;
+    border-left: 3px solid transparent;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.admin-nav-link:hover {
+    background: rgba(255,255,255,0.04);
+    color: #ffffff;
+}
+
+.admin-nav-link.active {
+    background: rgba(29, 78, 216, 0.15);
+    color: #ffffff;
+    border-left-color: #60a5fa;
+}
+
+.admin-nav-link i {
+    font-size: 1rem;
+    width: 20px;
+    text-align: center;
+}
+
+/* ---------- OFFCANVAS MOBILE ---------- */
+.admin-offcanvas {
+    background: var(--admin-navy) !important;
+    width: 260px !important;
+}
+
+.admin-offcanvas .admin-nav-label {
+    color: #64748b;
+}
+
+/* ---------- MAIN ---------- */
+.admin-main {
+    margin-left: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+@media (min-width: 992px) {
+    .admin-main {
+        margin-left: var(--admin-sidebar-width);
+    }
+}
+
+.admin-topbar {
+    background: #ffffff;
+    padding: 0.85rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    position: sticky;
+    top: 0;
+    z-index: 900;
+}
+
+.admin-content {
+    padding: 1.5rem;
+    flex: 1;
+}
+
+@media (max-width: 576px) {
+    .admin-content { padding: 1rem; }
+    .admin-topbar { padding: 0.65rem 1rem; }
+}
+
+/* ---------- DASHBOARD ---------- */
+.admin-stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+}
+
+/* ---------- LOGIN ---------- */
+.admin-login-body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--admin-navy) 0%, var(--admin-blue) 100%);
+    padding: 1rem;
+}
+
+.admin-login-card {
+    max-width: 420px;
+    width: 100%;
+    border-radius: 1rem;
+    overflow: hidden;
+}
+
+.admin-login-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 1rem;
+    background: var(--admin-blue-soft);
+    color: var(--admin-blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    font-size: 2rem;
+}
+
+/* ---------- CARD ---------- */
+.card {
+    border-radius: 0.75rem;
+}
+
+.card-header {
+    border-top-left-radius: 0.75rem !important;
+    border-top-right-radius: 0.75rem !important;
+}

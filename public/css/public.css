@@ -1,0 +1,53 @@
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #1f2937;
+}
+
+.section-title {
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.hero {
+    min-height: 500px;
+}
+
+.card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border-radius: 0.75rem;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08) !important;
+}
+
+.stat-card {
+    border-left: 4px solid #0d6efd !important;
+    border-radius: 0.5rem;
+}
+
+.navbar-brand small {
+    line-height: 1.2;
+}
+
+footer a:hover {
+    color: #ffffff !important;
+    text-decoration: underline !important;
+}
+
+@media (max-width: 768px) {
+    .hero {
+        min-height: 400px;
+        text-align: center;
+    }
+    .hero h1 {
+        font-size: 1.8rem;
+    }
+}
+
+/* Badge status aktif — warna hijau lembut, teks kontras */
+.badge.bg-success-subtle {
+    font-weight: 600;
+    padding: 0.35rem 0.75rem;
+}

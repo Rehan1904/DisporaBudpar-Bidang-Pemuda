@@ -1,0 +1,44 @@
+<ul class="admin-nav">
+    <li>
+        <a href="{{ route('admin.dashboard') }}"
+           class="admin-nav-link {{ request()->is('admin/dashboard') || request()->is('admin') ? 'active' : '' }}">
+            <i class="bi bi-speedometer2"></i> <span>Dashboard</span>
+        </a>
+    </li>
+
+    <li class="admin-nav-label">Konten Website</li>
+
+    <li>
+        <a href="{{ route('admin.anggota.index') }}"
+           class="admin-nav-link {{ request()->is('admin/anggota*') ? 'active' : '' }}">
+            <i class="bi bi-people"></i> <span>Anggota</span>
+        </a>
+    </li>
+    <li>
+        <a href="{{ route('admin.kegiatan.index') }}"
+           class="admin-nav-link {{ request()->is('admin/kegiatan*') ? 'active' : '' }}">
+            <i class="bi bi-calendar-event"></i> <span>Kegiatan</span>
+        </a>
+    </li>
+    <li>
+        <a href="{{ route('admin.dokumentasi.index') }}"
+           class="admin-nav-link {{ request()->is('admin/dokumentasi*') ? 'active' : '' }}">
+            <i class="bi bi-images"></i> <span>Dokumentasi</span>
+        </a>
+    </li>
+    <li>
+        <a href="{{ route('admin.pendaftaran.index') }}"
+           class="admin-nav-link {{ request()->is('admin/pendaftaran*') ? 'active' : '' }}">
+            <i class="bi bi-clipboard-check"></i> <span>Pendaftaran</span>
+        </a>
+    </li>
+
+    <li class="admin-nav-label">Akun</li>
+
+    <li>
+        <a href="{{ route('admin.profil.edit') }}"
+           class="admin-nav-link {{ request()->is('admin/profil*') ? 'active' : '' }}">
+            <i class="bi bi-person-circle"></i> <span>Profil Saya</span>
+        </a>
+    </li>
+</ul>
