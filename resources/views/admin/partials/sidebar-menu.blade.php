@@ -26,6 +26,12 @@
             <i class="bi bi-images"></i> <span>Dokumentasi</span>
         </a>
     </li>
+        <li>
+        <a href="{{ route('admin.tentang.edit') }}"
+           class="admin-nav-link {{ request()->is('admin/tentang*') ? 'active' : '' }}">
+            <i class="bi bi-info-circle"></i> <span>Halaman Tentang</span>
+        </a>
+    </li>
     <li>
         <a href="{{ route('admin.pendaftaran.index') }}"
            class="admin-nav-link {{ request()->is('admin/pendaftaran*') ? 'active' : '' }}">

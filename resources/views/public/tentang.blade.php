@@ -18,12 +18,9 @@
             <div class="row">
                 <div class="col-lg-8 mx-auto">
                     <h2 class="section-title mb-3">Apa itu Bidang Pemuda?</h2>
-                    <p class="text-muted">
-                        Bidang Pemuda merupakan bagian dari Dinas Kepemudaan, Olahraga, Kebudayaan dan Pariwisata (Disporabudpar) Kota Banjarbaru yang menangani urusan kepemudaan. Bidang ini berperan dalam pembinaan, pengembangan, dan fasilitasi kegiatan pemuda di Kota Banjarbaru.
-                    </p>
-                    <p class="text-muted mb-0">
-                        <em>Catatan: penjelasan lengkap mengenai profil, tugas, dan fungsi Bidang Pemuda akan diisi oleh staf Disporabudpar pada tahap penyuntingan akhir.</em>
-                    </p>
+                    <div class="text-muted">
+                        {!! nl2br(e($pengaturan['tentang_apa_itu'] ?? 'Bidang Pemuda merupakan bagian dari Dinas Kepemudaan, Olahraga, Kebudayaan dan Pariwisata (Disporabudpar) Kota Banjarbaru yang menangani urusan kepemudaan.')) !!}
+                    </div>
                 </div>
             </div>
         </div>
@@ -54,10 +51,12 @@
             <div class="row">
                 <div class="col-lg-8 mx-auto">
                     <h2 class="section-title mb-3">Tugas dan Fungsi</h2>
-                    <div class="alert alert-info mb-0">
-                        <i class="bi bi-info-circle me-2"></i>
-                        Bagian ini akan diisi dengan uraian tugas dan fungsi resmi Bidang Pemuda Disporabudpar Kota Banjarbaru. Silakan lengkapi melalui panel admin atau langsung pada berkas tampilan ini setelah data resmi tersedia.
+                    
+                    {{-- Kotak biru (alert) DIHAPUS, diganti dengan ini --}}
+                    <div class="text-muted">
+                        {!! nl2br(e($pengaturan['tentang_tugas_fungsi'] ?? 'Data tugas dan fungsi belum diisi. Silakan edit melalui panel admin.')) !!}
                     </div>
+                    
                 </div>
             </div>
         </div>
@@ -69,10 +68,10 @@
             <div class="row">
                 <div class="col-lg-8 mx-auto">
                     <h2 class="section-title mb-3">Program Kepemudaan</h2>
-                    <p class="text-muted">
-                        Bidang Pemuda menyelenggarakan berbagai program dan kegiatan kepemudaan, antara lain pelatihan keterampilan, pembinaan kelompok pemuda, kegiatan sosial, serta kegiatan olahraga dan seni.
-                    </p>
-                    <p class="text-muted mb-0">
+                    <div class="text-muted">
+                        {!! nl2br(e($pengaturan['tentang_program'] ?? 'Bidang Pemuda menyelenggarakan berbagai program dan kegiatan kepemudaan, antara lain pelatihan keterampilan, pembinaan kelompok pemuda, kegiatan sosial, serta kegiatan olahraga dan seni.')) !!}
+                    </div>
+                    <p class="text-muted mb-0 mt-3">
                         Daftar program dan kegiatan yang telah dilaksanakan dapat dilihat pada halaman
                         <a href="{{ route('kegiatan.index') }}">Kegiatan</a>.
                     </p>
@@ -85,54 +84,67 @@
     <section class="py-5">
         <div class="container">
             <div class="row">
-                <div class="col-lg-8 mx-auto">
+                <div class="col-lg-10 mx-auto">
                     <h2 class="section-title mb-4">Kontak & Lokasi</h2>
 
                     <div class="row g-4">
-                        <div class="col-md-6">
+                        {{-- Kolom Kiri: Informasi Kontak --}}
+                        <div class="col-md-5">
                             <div class="card border-0 shadow-sm h-100">
-                                <div class="card-body">
-                                    <h5 class="fw-bold mb-3">
-                                        <i class="bi bi-building text-primary me-2"></i>Kantor
+                                <div class="card-body p-4">
+                                    <h5 class="fw-bold mb-4">
+                                        <i class="bi bi-building text-primary me-2"></i>Kantor Bidang Pemuda
                                     </h5>
-                                    <ul class="list-unstyled mb-0 small text-muted">
-                                        <li class="mb-3">
-                                            <strong class="text-dark d-block mb-1">Alamat</strong>
-                                            {{ $kontak['alamat'] }}
-                                        </li>
-                                        <li class="mb-3">
-                                            <strong class="text-dark d-block mb-1">Telepon</strong>
+                                    
+                                    <div class="mb-3">
+                                        <strong class="text-dark d-block mb-1"><i class="bi bi-geo-alt me-2 text-muted"></i>Alamat</strong>
+                                        <span class="text-muted">{{ $kontak['alamat'] }}</span>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <strong class="text-dark d-block mb-1"><i class="bi bi-telephone me-2 text-muted"></i>Telepon / WhatsApp</strong>
+                                        <span class="text-muted d-block">{{ $kontak['kontak_person'] }}</span>
+                                        <a href="{{ $kontak['wa_link'] }}" target="_blank" class="text-decoration-none">
                                             {{ $kontak['telepon'] }}
-                                        </li>
-                                        <li class="mb-3">
-                                            <strong class="text-dark d-block mb-1">Email</strong>
+                                        </a>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <strong class="text-dark d-block mb-1"><i class="bi bi-envelope me-2 text-muted"></i>Email</strong>
+                                        <a href="mailto:{{ $kontak['email'] }}" class="text-decoration-none">
                                             {{ $kontak['email'] }}
-                                        </li>
-                                        <li class="mb-0">
-                                            <strong class="text-dark d-block mb-1">Jam Kerja</strong>
-                                            {{ $kontak['jam_kerja'] }}
-                                        </li>
-                                    </ul>
+                                        </a>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <strong class="text-dark d-block mb-1"><i class="bi bi-instagram me-2 text-muted"></i>Instagram</strong>
+                                        <a href="{{ $kontak['ig_link'] }}" target="_blank" class="text-decoration-none">
+                                            {{ $kontak['instagram'] }}
+                                        </a>
+                                    </div>
+
+                                    <div class="mb-0">
+                                        <strong class="text-dark d-block mb-1"><i class="bi bi-clock me-2 text-muted"></i>Jam Kerja</strong>
+                                        <span class="text-muted">{{ $kontak['jam_kerja'] }}</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="col-md-6">
-                            <div class="card border-0 shadow-sm h-100">
-                                <div class="card-body d-flex flex-column">
-                                    <h5 class="fw-bold mb-3">
-                                        <i class="bi bi-geo-alt text-primary me-2"></i>Lokasi
-                                    </h5>
-                                    <p class="text-muted small">
-                                        Peta lokasi kantor akan ditampilkan di sini setelah alamat resmi tersedia.
-                                    </p>
-                                    <div class="bg-light rounded d-flex align-items-center justify-content-center flex-grow-1"
-                                         style="min-height: 180px;">
-                                        <div class="text-center text-muted small">
-                                            <i class="bi bi-map" style="font-size: 2rem;"></i>
-                                            <p class="mb-0 mt-2">Peta placeholder</p>
-                                        </div>
-                                    </div>
+                        {{-- Kolom Kanan: Google Maps --}}
+                        <div class="col-md-7">
+                            <div class="card border-0 shadow-sm h-100 overflow-hidden">
+                                <div class="card-body p-0">
+                                    {{-- Iframe Google Maps --}}
+                                    <iframe 
+                                        src="https://maps.google.com/maps?q=Jl.%20Pangeran%20Antasari%20No.4,%20Banjarbaru,%20Kalimantan%20Selatan&t=&z=15&ie=UTF8&iwloc=&output=embed" 
+                                        width="100%" 
+                                        height="100%" 
+                                        style="border:0; min-height: 400px;" 
+                                        allowfullscreen="" 
+                                        loading="lazy" 
+                                        referrerpolicy="no-referrer-when-downgrade">
+                                    </iframe>
                                 </div>
                             </div>
                         </div>

@@ -2,18 +2,26 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Pengaturan;
+
 class TentangController extends Controller
 {
     public function index()
     {
-        // Informasi kontak & alamat sengaja dipisah agar mudah diganti saat data resmi sudah tersedia.
         $kontak = [
-            'alamat'   => '[Alamat kantor Disporabudpar Kota Banjarbaru — akan diisi]',
-            'telepon'  => '[Nomor telepon — akan diisi]',
-            'email'    => '[Email resmi — akan diisi]',
-            'jam_kerja'=> '[Jam kerja layanan — akan diisi]',
+            'alamat'    => 'Jl. Pangeran Antasari No. 4, Banjarbaru, Kalimantan Selatan 70712',
+            'telepon'   => '+62 822-5415-3789',
+            'wa_link'   => 'https://wa.me/6282254153789',
+            'email'     => 'galeribidangpemuda@gmail.com',
+            'instagram' => '@galeri.pemuda',
+            'ig_link'   => 'https://instagram.com/galeri.pemuda',
+            'jam_kerja' => '08.00 - 16.30 WITA',
+            'kontak_person' => 'Fauzi Mutaqin, SH',
         ];
 
-        return view('public.tentang', compact('kontak'));
+        // Ambil data dari database (jika kosong, pakai teks default)
+        $pengaturan = Pengaturan::pluck('value', 'key')->toArray();
+
+        return view('public.tentang', compact('kontak', 'pengaturan'));
     }
 }

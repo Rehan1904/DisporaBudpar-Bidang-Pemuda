@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\KegiatanController as AdminKegiatanController;
 use App\Http\Controllers\Admin\DokumentasiController as AdminDokumentasiController;
 use App\Http\Controllers\Admin\PendaftaranController as AdminPendaftaranController;
 use App\Http\Controllers\Admin\ProfilController;
+use App\Http\Controllers\Admin\TentangController as AdminTentangController;
 
 /*
 |--------------------------------------------------------------------------
@@ -48,6 +49,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('auth')->group(function () {
         Route::get('/', fn () => redirect()->route('admin.dashboard'));
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/tentang', [AdminTentangController::class, 'edit'])->name('tentang.edit');
+        Route::put('/tentang', [AdminTentangController::class, 'update'])->name('tentang.update');
 
         Route::resource('anggota', AdminAnggotaController::class)
             ->except(['show'])
