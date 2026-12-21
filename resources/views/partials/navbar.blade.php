@@ -1,8 +1,19 @@
+@php
+    $navbarLogo = \App\Models\Pengaturan::where('key', 'logo')->value('value');
+@endphp
+
 <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
     <div class="container">
-        <a class="navbar-brand d-flex flex-column" href="{{ url('/') }}">
-            <span class="fw-bold text-primary">Portal Pemuda Banjarbaru</span>
-            <small class="text-muted" style="font-size: 0.7rem;">Bidang Pemuda Disporabudpar Kota Banjarbaru</small>
+        <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url('/') }}">
+            @if($navbarLogo && \Illuminate\Support\Facades\Storage::disk('public')->exists($navbarLogo))
+                <img src="{{ asset('storage/' . $navbarLogo) }}"
+                     alt="Logo Bidang Pemuda"
+                     style="height: 44px; width: auto; object-fit: contain;">
+            @endif
+            <div class="d-flex flex-column">
+                <span class="fw-bold text-primary">Portal Pemuda Banjarbaru</span>
+                <small class="text-muted" style="font-size: 0.7rem;">Bidang Pemuda Disporabudpar Kota Banjarbaru</small>
+            </div>
         </a>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarPublic"

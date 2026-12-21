@@ -3,10 +3,17 @@
 @section('title', 'Beranda - Portal Pemuda Banjarbaru')
 
 @section('content')
+    @php
+        $homeSetting = \App\Models\Pengaturan::pluck('value', 'key')->toArray();
+        $bannerPath  = $homeSetting['banner'] ?? null;
+        $bannerUrl   = ($bannerPath && \Illuminate\Support\Facades\Storage::disk('public')->exists($bannerPath))
+            ? asset('storage/' . $bannerPath)
+            : 'https://placehold.co/1600x900/1e3a8a/ffffff?text=Banjarbaru';
+    @endphp
 
     {{-- HERO --}}
     <section class="hero text-white d-flex align-items-center"
-             style="background-image: linear-gradient(rgba(15,23,42,0.7), rgba(15,23,42,0.7)), url('https://placehold.co/1600x900/1e3a8a/ffffff?text=Banjarbaru'); background-size: cover; background-position: center; min-height: 500px;">
+             style="background-image: linear-gradient(rgba(15,23,42,0.65), rgba(15,23,42,0.65)), url('{{ $bannerUrl }}'); background-size: cover; background-position: center; min-height: 500px;">
         <div class="container py-5">
             <div class="row">
                 <div class="col-lg-8">
@@ -46,8 +53,10 @@
             <div class="row align-items-center">
                 <div class="col-lg-6 mb-4 mb-lg-0">
                     <h2 class="section-title mb-3">Apa itu Bidang Pemuda?</h2>
-                    <p class="text-muted">Bidang Pemuda merupakan bagian dari Dinas Kepemudaan, Olahraga, Kebudayaan dan Pariwisata (Disporabudpar) Kota Banjarbaru yang menangani urusan kepemudaan. Bidang ini berperan dalam pembinaan, pengembangan, dan fasilitasi kegiatan pemuda di Kota Banjarbaru.</p>
-                    <p class="text-muted">Informasi lebih lanjut mengenai tugas, fungsi, dan program kepemudaan dapat dilihat pada halaman Tentang.</p>
+                    <div class="text-muted">
+                        {!! nl2br(e($homeSetting['tentang_apa_itu'] ?? 'Bidang Pemuda merupakan bagian dari Dinas Kepemudaan, Olahraga, Kebudayaan dan Pariwisata (Disporabudpar) Kota Banjarbaru yang menangani urusan kepemudaan. Bidang ini berperan dalam pembinaan, pengembangan, dan fasilitasi kegiatan pemuda di Kota Banjarbaru.')) !!}
+                    </div>
+                    <p class="text-muted mt-3">Informasi lebih lanjut mengenai tugas, fungsi, dan program kepemudaan dapat dilihat pada halaman Tentang.</p>
                     <a href="{{ url('/tentang') }}" class="btn btn-outline-primary">Selengkapnya</a>
                 </div>
                 <div class="col-lg-6">

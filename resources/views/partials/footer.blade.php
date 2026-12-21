@@ -1,10 +1,24 @@
+@php
+    $footerSetting = \App\Models\Pengaturan::pluck('value', 'key')->toArray();
+    $footerDesc    = $footerSetting['footer_deskripsi'] ?? 'Bidang Pemuda Disporabudpar Kota Banjarbaru';
+    $footerCopy    = $footerSetting['footer_copyright'] ?? ('© ' . date('Y') . ' Bidang Pemuda Disporabudpar Kota Banjarbaru. All rights reserved.');
+    $footerAlamat  = $footerSetting['alamat'] ?? 'Jl. Pangeran Antasari No. 4, Banjarbaru, Kalsel 70712';
+    $footerTelepon = $footerSetting['telepon'] ?? '+62 822-5415-3789';
+    $footerCP      = $footerSetting['kontak_person'] ?? 'Fauzi Mutaqin, SH';
+    $footerEmail   = $footerSetting['email'] ?? 'galeribidangpemuda@gmail.com';
+    $footerIg      = $footerSetting['instagram'] ?? '@galeri.pemuda';
+    $footerIgLink  = $footerSetting['ig_link'] ?? 'https://instagram.com/galeri.pemuda';
+    $footerWaLink  = $footerSetting['wa_link'] ?? 'https://wa.me/6282254153789';
+    $footerJam     = $footerSetting['jam_kerja'] ?? '08.00 - 16.30 WITA';
+@endphp
+
 <footer class="bg-dark text-white pt-5 pb-3 mt-5">
     <div class="container">
         <div class="row">
             {{-- Kolom 1: Identitas --}}
             <div class="col-md-4 mb-4">
                 <h5 class="fw-bold">Portal Pemuda Banjarbaru</h5>
-                <p class="text-white-50">Bidang Pemuda Disporabudpar Kota Banjarbaru</p>
+                <p class="text-white-50">{{ $footerDesc }}</p>
             </div>
             
             {{-- Kolom 2: Menu Navigasi --}}
@@ -25,28 +39,28 @@
                 <h5 class="fw-bold">Kontak</h5>
                 <ul class="list-unstyled text-white-50">
                     <li class="mb-2">
-                        <i class="bi bi-geo-alt me-2"></i>Jl. Pangeran Antasari No. 4, Banjarbaru, Kalsel 70712
+                        <i class="bi bi-geo-alt me-2"></i>{{ $footerAlamat }}
                     </li>
                     <li class="mb-2">
                         <i class="bi bi-telephone me-2"></i>
-                        <a href="https://wa.me/6282254153789" target="_blank" class="text-white-50 text-decoration-none">
-                            +62 822-5415-3789 (Fauzi Mutaqin, SH)
+                        <a href="{{ $footerWaLink }}" target="_blank" class="text-white-50 text-decoration-none">
+                            {{ $footerTelepon }} ({{ $footerCP }})
                         </a>
                     </li>
                     <li class="mb-2">
                         <i class="bi bi-envelope me-2"></i>
-                        <a href="mailto:galeribidangpemuda@gmail.com" class="text-white-50 text-decoration-none">
-                            galeribidangpemuda@gmail.com
+                        <a href="mailto:{{ $footerEmail }}" class="text-white-50 text-decoration-none">
+                            {{ $footerEmail }}
                         </a>
                     </li>
                     <li class="mb-2">
                         <i class="bi bi-instagram me-2"></i>
-                        <a href="https://instagram.com/galeri.pemuda" target="_blank" class="text-white-50 text-decoration-none">
-                            @galeri.pemuda
+                        <a href="{{ $footerIgLink }}" target="_blank" class="text-white-50 text-decoration-none">
+                            {{ $footerIg }}
                         </a>
                     </li>
                     <li class="mb-2">
-                        <i class="bi bi-clock me-2"></i>Jam Kerja: 08.00 - 16.30 WITA
+                        <i class="bi bi-clock me-2"></i>Jam Kerja: {{ $footerJam }}
                     </li>
                 </ul>
             </div>
@@ -56,7 +70,7 @@
         
         {{-- Copyright --}}
         <div class="text-center text-white-50 small">
-            &copy; {{ date('Y') }} Bidang Pemuda Disporabudpar Kota Banjarbaru. All rights reserved.
+            {{ $footerCopy }}
         </div>
     </div>
 </footer>
