@@ -34,7 +34,6 @@ class TentangController extends Controller
             'footer_deskripsi'     => ['nullable', 'string'],
             'footer_copyright'     => ['nullable', 'string', 'max:255'],
 
-            // Maksimal 5120 KB = 5 MB
             'logo'                 => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'banner'               => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'tentang_gambar'       => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
@@ -56,12 +55,10 @@ class TentangController extends Controller
 
         $data = $request->validate($rules, $messages);
 
-        // Simpan semua input teks
         foreach (collect($data)->except(['logo', 'banner', 'tentang_gambar'])->toArray() as $key => $value) {
             Pengaturan::updateOrCreate(['key' => $key], ['value' => $value]);
         }
 
-        // Upload Logo
         if ($request->hasFile('logo')) {
             $old = Pengaturan::where('key', 'logo')->value('value');
             if ($old && Storage::disk('public')->exists($old)) {
@@ -71,7 +68,6 @@ class TentangController extends Controller
             Pengaturan::updateOrCreate(['key' => 'logo'], ['value' => $path]);
         }
 
-        // Upload Banner
         if ($request->hasFile('banner')) {
             $old = Pengaturan::where('key', 'banner')->value('value');
             if ($old && Storage::disk('public')->exists($old)) {
@@ -81,7 +77,6 @@ class TentangController extends Controller
             Pengaturan::updateOrCreate(['key' => 'banner'], ['value' => $path]);
         }
 
-        // Upload Gambar "Apa itu Bidang Pemuda?"
         if ($request->hasFile('tentang_gambar')) {
             $old = Pengaturan::where('key', 'tentang_gambar')->value('value');
             if ($old && Storage::disk('public')->exists($old)) {
