@@ -11,39 +11,80 @@
         </div>
     </div>
 
+    {{-- ALERT SUKSES --}}
     @if(session('success'))
         <div class="alert alert-success">{{ session('success') }}</div>
+    @endif
+
+    {{-- ALERT MERAH JIKA VALIDASI GAGAL / FORMAT TIDAK SESUAI --}}
+    @if($errors->any())
+        <div class="alert alert-danger">
+            <strong>Gagal menyimpan!</strong> Ada kesalahan pada input atau file yang diupload:
+            <ul class="mb-0 mt-2">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
     @endif
 
     <form action="{{ route('admin.tentang.update') }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
-        {{-- LOGO & BANNER --}}
+        {{-- LOGO, BANNER & GAMBAR TENTANG (Card tunggal, tidak duplikat) --}}
         <div class="card mb-4">
-            <div class="card-header fw-bold">Logo Website &amp; Foto Spanduk (Banner)</div>
+            <div class="card-header fw-bold">Logo, Foto Spanduk &amp; Gambar Bidang Pemuda</div>
             <div class="card-body">
                 <div class="row">
-                    <div class="col-md-6 mb-3">
+                    <div class="col-md-4 mb-3">
                         <label class="form-label">Logo Website (Navbar)</label>
-                        <input type="file" name="logo" class="form-control" accept="image/*">
-                        <small class="text-muted d-block mt-1">Disarankan PNG transparan, maks 2MB.</small>
+                        <input type="file" name="logo" class="form-control @error('logo') is-invalid @enderror" accept="image/jpeg,image/png,image/webp">
+                        <small class="text-muted d-block mt-1">Format: JPG, PNG, WEBP. Maks 5 MB.</small>
+                        @error('logo')
+                            <div class="text-danger small mt-1">{{ $message }}</div>
+                        @enderror
                         @if(!empty($pengaturan['logo']))
                             <div class="mt-2">
                                 <img src="{{ asset('storage/' . $pengaturan['logo']) }}" alt="Logo Saat Ini" style="height: 48px;" class="border rounded p-1 bg-white">
                             </div>
                         @endif
                     </div>
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label">Foto Spanduk / Banner Bagian Atas</label>
-                        <input type="file" name="banner" class="form-control" accept="image/*">
-                        <small class="text-muted d-block mt-1">Disarankan landscape (mis. 1920x600), maks 4MB.</small>
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Foto Spanduk / Banner (Atas Beranda)</label>
+                        <input type="file" name="banner" class="form-control @error('banner') is-invalid @enderror" accept="image/jpeg,image/png,image/webp">
+                        <small class="text-muted d-block mt-1">Disarankan landscape (1920x600). Format JPG/PNG/WEBP, Maks 5 MB.</small>
+                        @error('banner')
+                            <div class="text-danger small mt-1">{{ $message }}</div>
+                        @enderror
                         @if(!empty($pengaturan['banner']))
                             <div class="mt-2">
-                                <img src="{{ asset('storage/' . $pengaturan['banner']) }}" alt="Banner Saat Ini" style="max-height: 100px;" class="border rounded p-1 bg-white">
+                                <img src="{{ asset('storage/' . $pengaturan['banner']) }}" alt="Banner Saat Ini" style="max-height: 80px;" class="border rounded p-1 bg-white">
                             </div>
                         @endif
                     </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Gambar "Apa itu Bidang Pemuda?"</label>
+                        <input type="file" name="tentang_gambar" class="form-control @error('tentang_gambar') is-invalid @enderror" accept="image/jpeg,image/png,image/webp">
+                        <small class="text-muted d-block mt-1">Tampil di beranda (disarankan 600x400). Format JPG/PNG/WEBP, Maks 5 MB.</small>
+                        @error('tentang_gambar')
+                            <div class="text-danger small mt-1">{{ $message }}</div>
+                        @enderror
+                        @if(!empty($pengaturan['tentang_gambar']))
+                            <div class="mt-2">
+                                <img src="{{ asset('storage/' . $pengaturan['tentang_gambar']) }}" alt="Gambar Tentang Saat Ini" style="max-height: 80px;" class="border rounded p-1 bg-white">
+                            </div>
+                        @endif
+                    </div>
+                </div>
+
+                {{-- Tombol Simpan cepat khusus di bawah area upload foto --}}
+                <div class="mt-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i> Simpan Perubahan Foto
+                    </button>
                 </div>
             </div>
         </div>

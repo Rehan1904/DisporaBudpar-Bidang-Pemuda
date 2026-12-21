@@ -3,12 +3,18 @@
 @section('title', 'Beranda - Portal Pemuda Banjarbaru')
 
 @section('content')
-    @php
+        @php
         $homeSetting = \App\Models\Pengaturan::pluck('value', 'key')->toArray();
-        $bannerPath  = $homeSetting['banner'] ?? null;
-        $bannerUrl   = ($bannerPath && \Illuminate\Support\Facades\Storage::disk('public')->exists($bannerPath))
+
+        $bannerPath = $homeSetting['banner'] ?? null;
+        $bannerUrl  = ($bannerPath && \Illuminate\Support\Facades\Storage::disk('public')->exists($bannerPath))
             ? asset('storage/' . $bannerPath)
             : 'https://placehold.co/1600x900/1e3a8a/ffffff?text=Banjarbaru';
+
+        $tentangGambarPath = $homeSetting['tentang_gambar'] ?? null;
+        $tentangGambarUrl  = ($tentangGambarPath && \Illuminate\Support\Facades\Storage::disk('public')->exists($tentangGambarPath))
+            ? asset('storage/' . $tentangGambarPath)
+            : 'https://placehold.co/600x400/e2e8f0/1e3a8a?text=Bidang+Pemuda';
     @endphp
 
     {{-- HERO --}}
@@ -59,8 +65,8 @@
                     <p class="text-muted mt-3">Informasi lebih lanjut mengenai tugas, fungsi, dan program kepemudaan dapat dilihat pada halaman Tentang.</p>
                     <a href="{{ url('/tentang') }}" class="btn btn-outline-primary">Selengkapnya</a>
                 </div>
-                <div class="col-lg-6">
-                    <img src="https://placehold.co/600x400/e2e8f0/1e3a8a?text=Bidang+Pemuda" alt="Bidang Pemuda" class="img-fluid rounded shadow-sm">
+                                <div class="col-lg-6">
+                    <img src="{{ $tentangGambarUrl }}" alt="Bidang Pemuda" class="img-fluid rounded shadow-sm">
                 </div>
             </div>
         </div>

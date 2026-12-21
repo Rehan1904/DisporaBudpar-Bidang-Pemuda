@@ -17,7 +17,7 @@ class TentangController extends Controller
 
     public function update(Request $request)
     {
-        $data = $request->validate([
+        $rules = [
             'tentang_apa_itu'      => ['nullable', 'string'],
             'tentang_tugas_fungsi' => ['nullable', 'string'],
             'tentang_program'      => ['nullable', 'string'],
@@ -34,12 +34,30 @@ class TentangController extends Controller
             'footer_deskripsi'     => ['nullable', 'string'],
             'footer_copyright'     => ['nullable', 'string', 'max:255'],
 
-            'logo'                 => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'banner'               => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
-        ]);
+            // Maksimal 5120 KB = 5 MB
+            'logo'                 => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'banner'               => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'tentang_gambar'       => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ];
+
+        $messages = [
+            'logo.image'           => 'Logo harus berupa file gambar.',
+            'logo.mimes'           => 'Format logo tidak sesuai! Gunakan JPG, JPEG, PNG, atau WEBP.',
+            'logo.max'             => 'Ukuran logo terlalu besar! Maksimal 5 MB.',
+
+            'banner.image'         => 'Banner harus berupa file gambar.',
+            'banner.mimes'         => 'Format banner tidak sesuai! Gunakan JPG, JPEG, PNG, atau WEBP.',
+            'banner.max'           => 'Ukuran banner terlalu besar! Maksimal 5 MB.',
+
+            'tentang_gambar.image' => 'Gambar Bidang Pemuda harus berupa file gambar.',
+            'tentang_gambar.mimes' => 'Format gambar Bidang Pemuda tidak sesuai! Gunakan JPG, JPEG, PNG, atau WEBP.',
+            'tentang_gambar.max'   => 'Ukuran gambar Bidang Pemuda terlalu besar! Maksimal 5 MB.',
+        ];
+
+        $data = $request->validate($rules, $messages);
 
         // Simpan semua input teks
-        foreach (collect($data)->except(['logo', 'banner'])->toArray() as $key => $value) {
+        foreach (collect($data)->except(['logo', 'banner', 'tentang_gambar'])->toArray() as $key => $value) {
             Pengaturan::updateOrCreate(['key' => $key], ['value' => $value]);
         }
 
@@ -63,7 +81,17 @@ class TentangController extends Controller
             Pengaturan::updateOrCreate(['key' => 'banner'], ['value' => $path]);
         }
 
+        // Upload Gambar "Apa itu Bidang Pemuda?"
+        if ($request->hasFile('tentang_gambar')) {
+            $old = Pengaturan::where('key', 'tentang_gambar')->value('value');
+            if ($old && Storage::disk('public')->exists($old)) {
+                Storage::disk('public')->delete($old);
+            }
+            $path = $request->file('tentang_gambar')->store('pengaturan', 'public');
+            Pengaturan::updateOrCreate(['key' => 'tentang_gambar'], ['value' => $path]);
+        }
+
         return redirect()->route('admin.tentang.edit')
-            ->with('success', 'Halaman Tentang, Kontak, Footer, Logo & Banner berhasil diperbarui.');
+            ->with('success', 'Halaman Tentang, Kontak, Footer, Logo, Banner & Gambar Bidang Pemuda berhasil diperbarui.');
     }
 }
