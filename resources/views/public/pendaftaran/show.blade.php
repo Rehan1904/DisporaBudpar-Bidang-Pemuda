@@ -166,7 +166,7 @@
                         <div class="col-md-4">
                             <div class="card h-100 border-0 shadow-sm">
                                 <div class="position-relative">
-                                    <img src="{{ $p->foto }}"
+                                    <img src="{{ $p->foto_url }}"
                                          class="card-img-top"
                                          alt="{{ $p->judul }}"
                                          style="height: 160px; object-fit: cover;">

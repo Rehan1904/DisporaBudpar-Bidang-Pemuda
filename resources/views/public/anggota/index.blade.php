@@ -55,7 +55,11 @@
                                      style="width: 100px; height: 100px; object-fit: cover;">
                                 <h6 class="fw-semibold mb-1">{{ $a->nama }}</h6>
                                 <p class="text-muted small mb-2">{{ $a->jabatan }}</p>
-                                <span class="badge bg-success-subtle text-success-emphasis align-self-center">{{ $a->status }}</span>
+                                @if ($a->status === 'Aktif')
+                                    <span class="badge bg-success-subtle text-success-emphasis align-self-center">Aktif</span>
+                                @else
+                                    <span class="badge bg-secondary-subtle text-secondary-emphasis align-self-center">{{ $a->status }}</span>
+                                @endif
                             </div>
                         </div>
                     @endforeach

@@ -40,6 +40,6 @@ class ProfilController extends Controller
         $user->save();
 
         return redirect()->route('admin.profil.edit')
-            ->with('success', 'Profil berhasil diperbarui.');
+            ->with('sukses', 'Profil berhasil diperbarui.');
     }
 }

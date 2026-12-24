@@ -1,6 +1,7 @@
 @extends('admin.layouts.app')
 
 @section('title', 'Kelola Halaman Tentang')
+@section('page-title', 'Halaman Tentang')
 
 @section('content')
 <div class="container-fluid">
@@ -10,11 +11,6 @@
             <p class="text-muted mb-0">Ubah penjelasan, kontak, lokasi, logo, banner, dan footer website.</p>
         </div>
     </div>
-
-    {{-- ALERT SUKSES --}}
-    @if(session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
 
     {{-- ALERT MERAH JIKA VALIDASI GAGAL / FORMAT TIDAK SESUAI --}}
     @if($errors->any())
@@ -131,13 +127,19 @@
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Link WhatsApp</label>
-                        <input type="text" name="wa_link" class="form-control"
+                        <input type="text" name="wa_link" class="form-control @error('wa_link') is-invalid @enderror"
                                value="{{ old('wa_link', $pengaturan['wa_link'] ?? 'https://wa.me/6282254153789') }}">
+                        @error('wa_link')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Email</label>
-                        <input type="text" name="email" class="form-control"
+                        <input type="text" name="email" class="form-control @error('email') is-invalid @enderror"
                                value="{{ old('email', $pengaturan['email'] ?? 'galeribidangpemuda@gmail.com') }}">
+                        @error('email')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Instagram</label>
@@ -146,8 +148,11 @@
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Link Instagram</label>
-                        <input type="text" name="ig_link" class="form-control"
+                        <input type="text" name="ig_link" class="form-control @error('ig_link') is-invalid @enderror"
                                value="{{ old('ig_link', $pengaturan['ig_link'] ?? 'https://instagram.com/galeri.pemuda') }}">
+                        @error('ig_link')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Jam Kerja</label>

@@ -25,10 +25,10 @@ class TentangController extends Controller
             'alamat'               => ['nullable', 'string', 'max:255'],
             'kontak_person'        => ['nullable', 'string', 'max:255'],
             'telepon'              => ['nullable', 'string', 'max:50'],
-            'wa_link'              => ['nullable', 'string', 'max:255'],
-            'email'                => ['nullable', 'string', 'max:255'],
+            'wa_link'              => ['nullable', 'url:http,https', 'max:255'],
+            'email'                => ['nullable', 'email', 'max:255'],
             'instagram'            => ['nullable', 'string', 'max:255'],
-            'ig_link'              => ['nullable', 'string', 'max:255'],
+            'ig_link'              => ['nullable', 'url:http,https', 'max:255'],
             'jam_kerja'            => ['nullable', 'string', 'max:255'],
 
             'footer_deskripsi'     => ['nullable', 'string'],
@@ -40,6 +40,13 @@ class TentangController extends Controller
         ];
 
         $messages = [
+            'wa_link.url'          => 'Link WhatsApp tidak valid! Harus diawali http:// atau https://.',
+            'wa_link.max'          => 'Link WhatsApp maksimal 255 karakter.',
+            'email.email'          => 'Format email tidak valid.',
+            'email.max'            => 'Email maksimal 255 karakter.',
+            'ig_link.url'          => 'Link Instagram tidak valid! Harus diawali http:// atau https://.',
+            'ig_link.max'          => 'Link Instagram maksimal 255 karakter.',
+
             'logo.image'           => 'Logo harus berupa file gambar.',
             'logo.mimes'           => 'Format logo tidak sesuai! Gunakan JPG, JPEG, PNG, atau WEBP.',
             'logo.max'             => 'Ukuran logo terlalu besar! Maksimal 5 MB.',
@@ -87,6 +94,6 @@ class TentangController extends Controller
         }
 
         return redirect()->route('admin.tentang.edit')
-            ->with('success', 'Halaman Tentang, Kontak, Footer, Logo, Banner & Gambar Bidang Pemuda berhasil diperbarui.');
+            ->with('sukses', 'Halaman Tentang, Kontak, Footer, Logo, Banner & Gambar Bidang Pemuda berhasil diperbarui.');
     }
 }
