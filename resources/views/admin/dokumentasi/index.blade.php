@@ -91,7 +91,8 @@
                                 </a>
                                 <button type="button" class="btn btn-sm btn-outline-danger" title="Hapus"
                                         data-bs-toggle="modal" data-bs-target="#modalHapusDok"
-                                        data-id="{{ $dok->id }}" data-nama="{{ $dok->nama ?? 'foto ini' }}">
+                                        data-id="{{ $dok->id }}" data-nama="{{ $dok->nama ?? 'foto ini' }}"
+                                        data-url="{{ route('admin.dokumentasi.destroy', $dok) }}">
                                     <i class="bi bi-trash"></i>
                                 </button>
                             </td>
@@ -150,7 +151,7 @@
             modal.addEventListener('show.bs.modal', function (event) {
                 var btn = event.relatedTarget;
                 document.getElementById('namaHapusDok').textContent = btn.getAttribute('data-nama');
-                document.getElementById('formHapusDok').action = '/admin/dokumentasi/' + btn.getAttribute('data-id');
+                document.getElementById('formHapusDok').action = btn.getAttribute('data-url');
             });
         }
     });

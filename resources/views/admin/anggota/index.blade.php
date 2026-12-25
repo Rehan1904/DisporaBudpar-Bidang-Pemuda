@@ -77,7 +77,8 @@
                                 </a>
                                 <button type="button" class="btn btn-sm btn-outline-danger" title="Hapus"
                                         data-bs-toggle="modal" data-bs-target="#modalHapus"
-                                        data-id="{{ $a->id }}" data-nama="{{ $a->nama }}">
+                                        data-id="{{ $a->id }}" data-nama="{{ $a->nama }}"
+                                        data-url="{{ route('admin.anggota.destroy', $a) }}">
                                     <i class="bi bi-trash"></i>
                                 </button>
                             </td>
@@ -135,11 +136,10 @@
         var modalHapus = document.getElementById('modalHapus');
         modalHapus.addEventListener('show.bs.modal', function (event) {
             var btn = event.relatedTarget;
-            var id = btn.getAttribute('data-id');
             var nama = btn.getAttribute('data-nama');
 
             document.getElementById('namaHapus').textContent = nama;
-            document.getElementById('formHapus').action = '/admin/anggota/' + id;
+            document.getElementById('formHapus').action = btn.getAttribute('data-url');
         });
     });
 </script>
