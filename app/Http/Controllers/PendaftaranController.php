@@ -11,26 +11,18 @@ class PendaftaranController extends Controller
     {
         $filter = $request->query('status', 'semua'); // semua | dibuka | ditutup
 
-        $semua = Pendaftaran::all();
-
         // Hitung untuk badge filter
-        $jumlahDibuka  = $semua->filter(fn($p) => $p->is_dibuka)->count();
-        $jumlahDitutup = $semua->count() - $jumlahDibuka;
-
-        // Terapkan filter
-        if ($filter === 'dibuka') {
-            $semua = $semua->filter(fn($p) => $p->is_dibuka);
-        } elseif ($filter === 'ditutup') {
-            $semua = $semua->filter(fn($p) => !$p->is_dibuka);
-        }
+        $jumlahDibuka  = Pendaftaran::dibuka()->count();
+        $jumlahDitutup = Pendaftaran::ditutup()->count();
 
         // Urutkan: dibuka dulu (batas terdekat), lalu ditutup (batas terbaru)
-        $dibuka  = $semua->filter(fn($p) => $p->is_dibuka)
-                         ->sortBy('batas_pendaftaran')
-                         ->values();
-        $ditutup = $semua->filter(fn($p) => !$p->is_dibuka)
-                         ->sortByDesc('batas_pendaftaran')
-                         ->values();
+        $dibuka = ($filter === 'ditutup')
+            ? collect()
+            : Pendaftaran::dibuka()->orderBy('batas_pendaftaran')->get();
+
+        $ditutup = ($filter === 'dibuka')
+            ? collect()
+            : Pendaftaran::ditutup()->orderByDesc('batas_pendaftaran')->get();
 
         $pendaftaran = $dibuka->concat($ditutup);
 
@@ -46,11 +38,24 @@ class PendaftaranController extends Controller
     {
         $pendaftaran = Pendaftaran::findOrFail($id);
 
-        // Rekomendasi: 3 pendaftaran lain, dahulukan yang masih dibuka
-        $lainnya = Pendaftaran::where('id', '!=', $pendaftaran->id)
-                              ->orderByDesc('batas_pendaftaran')
-                              ->limit(3)
-                              ->get();
+        // Rekomendasi: 3 pendaftaran lain, dahulukan yang masih dibuka (batas terdekat)
+        $dibuka = Pendaftaran::dibuka()
+                             ->where('id', '!=', $pendaftaran->id)
+                             ->orderBy('batas_pendaftaran')
+                             ->limit(3)
+                             ->get();
+
+        $sisa = 3 - $dibuka->count();
+
+        $ditutup = $sisa > 0
+            ? Pendaftaran::ditutup()
+                         ->where('id', '!=', $pendaftaran->id)
+                         ->orderByDesc('batas_pendaftaran')
+                         ->limit($sisa)
+                         ->get()
+            : collect();
+
+        $lainnya = $dibuka->concat($ditutup);
 
         return view('public.pendaftaran.show', compact('pendaftaran', 'lainnya'));
     }

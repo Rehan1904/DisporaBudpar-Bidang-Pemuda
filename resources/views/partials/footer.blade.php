@@ -43,7 +43,7 @@
                     </li>
                     <li class="mb-2">
                         <i class="bi bi-telephone me-2"></i>
-                        <a href="{{ $footerWaLink }}" target="_blank" class="text-white-50 text-decoration-none">
+                        <a href="{{ $footerWaLink }}" target="_blank" rel="noopener noreferrer" class="text-white-50 text-decoration-none">
                             {{ $footerTelepon }} ({{ $footerCP }})
                         </a>
                     </li>
@@ -55,7 +55,7 @@
                     </li>
                     <li class="mb-2">
                         <i class="bi bi-instagram me-2"></i>
-                        <a href="{{ $footerIgLink }}" target="_blank" class="text-white-50 text-decoration-none">
+                        <a href="{{ $footerIgLink }}" target="_blank" rel="noopener noreferrer" class="text-white-50 text-decoration-none">
                             {{ $footerIg }}
                         </a>
                     </li>

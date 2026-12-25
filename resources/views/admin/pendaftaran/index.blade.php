@@ -83,7 +83,8 @@
                                 </a>
                                 <button type="button" class="btn btn-sm btn-outline-danger" title="Hapus"
                                         data-bs-toggle="modal" data-bs-target="#modalHapus"
-                                        data-id="{{ $p->id }}" data-nama="{{ $p->judul }}">
+                                        data-id="{{ $p->id }}" data-nama="{{ $p->judul }}"
+                                        data-url="{{ route('admin.pendaftaran.destroy', $p) }}">
                                     <i class="bi bi-trash"></i>
                                 </button>
                             </td>
@@ -142,7 +143,7 @@
             modal.addEventListener('show.bs.modal', function (event) {
                 var btn = event.relatedTarget;
                 document.getElementById('namaHapus').textContent = btn.getAttribute('data-nama');
-                document.getElementById('formHapus').action = '/admin/pendaftaran/' + btn.getAttribute('data-id');
+                document.getElementById('formHapus').action = btn.getAttribute('data-url');
             });
         }
     });

@@ -104,7 +104,7 @@
                                     <div class="mb-3">
                                         <strong class="text-dark d-block mb-1"><i class="bi bi-telephone me-2 text-muted"></i>Telepon / WhatsApp</strong>
                                         <span class="text-muted d-block">{{ $kontak['kontak_person'] }}</span>
-                                        <a href="{{ $kontak['wa_link'] }}" target="_blank" class="text-decoration-none">
+                                        <a href="{{ $kontak['wa_link'] }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none">
                                             {{ $kontak['telepon'] }}
                                         </a>
                                     </div>
@@ -118,7 +118,7 @@
 
                                     <div class="mb-3">
                                         <strong class="text-dark d-block mb-1"><i class="bi bi-instagram me-2 text-muted"></i>Instagram</strong>
-                                        <a href="{{ $kontak['ig_link'] }}" target="_blank" class="text-decoration-none">
+                                        <a href="{{ $kontak['ig_link'] }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none">
                                             {{ $kontak['instagram'] }}
                                         </a>
                                     </div>
