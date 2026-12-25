@@ -39,6 +39,15 @@
         </a>
     </li>
 
+    <li class="admin-nav-label">Laporan</li>
+
+    <li>
+        <a href="{{ route('admin.laporan.index') }}"
+           class="admin-nav-link {{ request()->is('admin/laporan*') ? 'active' : '' }}">
+            <i class="bi bi-file-earmark-bar-graph"></i> <span>Ringkasan Laporan</span>
+        </a>
+    </li>
+
     <li class="admin-nav-label">Akun</li>
 
     <li>
