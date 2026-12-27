@@ -71,6 +71,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::prefix('laporan')->name('laporan.')->group(function () {
             Route::get('/', [LaporanController::class, 'index'])->name('index');
+            Route::get('/anggota', [LaporanController::class, 'anggota'])->name('anggota');
         });
 
         Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');

@@ -43,8 +43,14 @@
 
     <li>
         <a href="{{ route('admin.laporan.index') }}"
-           class="admin-nav-link {{ request()->is('admin/laporan*') ? 'active' : '' }}">
+           class="admin-nav-link {{ request()->routeIs('admin.laporan.index') ? 'active' : '' }}">
             <i class="bi bi-file-earmark-bar-graph"></i> <span>Ringkasan Laporan</span>
+        </a>
+    </li>
+    <li>
+        <a href="{{ route('admin.laporan.anggota') }}"
+           class="admin-nav-link {{ request()->routeIs('admin.laporan.anggota') ? 'active' : '' }}">
+            <i class="bi bi-file-earmark-person"></i> <span>Laporan Anggota</span>
         </a>
     </li>
 

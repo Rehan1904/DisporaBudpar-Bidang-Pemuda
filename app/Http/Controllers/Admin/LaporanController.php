@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Anggota;
 use App\Models\Pengaturan;
+use Illuminate\Http\Request;
 
 class LaporanController extends Controller
 {
@@ -19,7 +21,7 @@ class LaporanController extends Controller
                 'deskripsi' => 'Rekap total anggota, komposisi status aktif/tidak aktif, rekap jabatan, serta daftar anggota terkini.',
                 'icon'      => 'bi-people',
                 'warna'     => 'primary',
-                'route'     => null,
+                'route'     => route('admin.laporan.anggota'),
             ],
             [
                 'nomor'     => 2,
@@ -56,6 +58,87 @@ class LaporanController extends Controller
         ];
 
         return view('admin.laporan.index', compact('daftarLaporan'));
+    }
+
+    /**
+     * Laporan 1 — Data Anggota (kondisi terkini).
+     */
+    public function anggota(Request $request)
+    {
+        $statusRaw = trim((string) $request->query('status', ''));
+        $status = in_array($statusRaw, ['Aktif', 'Tidak Aktif'], true) ? $statusRaw : null;
+
+        $jabatanRaw = trim((string) $request->query('jabatan', ''));
+        $jabatan = $jabatanRaw !== '' ? $jabatanRaw : null;
+
+        $daftarJabatan = Anggota::whereNotNull('jabatan')
+            ->where('jabatan', '!=', '')
+            ->distinct()
+            ->orderBy('jabatan')
+            ->pluck('jabatan');
+
+        $adaJabatanKosong = Anggota::where(function ($q) {
+            $q->whereNull('jabatan')->orWhere('jabatan', '');
+        })->exists();
+
+        $query = Anggota::query();
+
+        if ($status !== null) {
+            $query->where('status', $status);
+        }
+
+        if ($jabatan === '__kosong__') {
+            $query->where(function ($q) {
+                $q->whereNull('jabatan')->orWhere('jabatan', '');
+            });
+        } elseif ($jabatan !== null) {
+            $query->where('jabatan', $jabatan);
+        }
+
+        $anggota = $query->orderBy('status')->orderBy('nama')->get();
+
+        // Seluruh statistik dihitung dari hasil filter agar konsisten dengan tabel
+        $total = $anggota->count();
+        $aktif = $anggota->where('status', 'Aktif')->count();
+        $tidakAktif = $anggota->where('status', 'Tidak Aktif')->count();
+
+        $rekapJabatan = $anggota
+            ->groupBy(fn ($a) => filled($a->jabatan) ? $a->jabatan : 'Belum Diisi')
+            ->sortKeys()
+            ->map(fn ($items, $namaJabatan) => [
+                'jabatan'     => $namaJabatan,
+                'aktif'       => $items->where('status', 'Aktif')->count(),
+                'tidak_aktif' => $items->where('status', 'Tidak Aktif')->count(),
+                'total'       => $items->count(),
+            ])
+            ->values();
+
+        $bagianFilter = [];
+        if ($status !== null) {
+            $bagianFilter[] = 'Status: ' . $status;
+        }
+        if ($jabatan === '__kosong__') {
+            $bagianFilter[] = 'Jabatan: Belum Diisi';
+        } elseif ($jabatan !== null) {
+            $bagianFilter[] = 'Jabatan: ' . $jabatan;
+        }
+        $filterAktif = !empty($bagianFilter) ? implode(' | ', $bagianFilter) : 'Semua Data';
+
+        $kop = $this->dataKop();
+
+        return view('admin.laporan.anggota', compact(
+            'kop',
+            'anggota',
+            'status',
+            'jabatan',
+            'daftarJabatan',
+            'adaJabatanKosong',
+            'total',
+            'aktif',
+            'tidakAktif',
+            'rekapJabatan',
+            'filterAktif'
+        ));
     }
 
     /**
