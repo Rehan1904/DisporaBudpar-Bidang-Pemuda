@@ -63,6 +63,12 @@
                     <span class="d-none d-sm-inline">{{ auth()->user()->name }}</span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                    <li class="px-3 py-1">
+                        <span class="badge {{ auth()->user()->isAdmin() ? 'bg-primary-subtle text-primary-emphasis' : 'bg-secondary-subtle text-secondary-emphasis' }}">
+                            {{ auth()->user()->role_label }}
+                        </span>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
                     <li>
                         <a class="dropdown-item" href="{{ url('/admin/profil') }}">
                             <i class="bi bi-person me-2"></i>Profil Saya

@@ -85,6 +85,57 @@
                         </div>
                     </div>
 
+                    <div class="card border-0 shadow-sm mt-3">
+                        <div class="card-body">
+                            <h5 class="fw-bold mb-3">Status Pendaftaran</h5>
+
+                            @if ($kegiatan->is_pendaftaran_dibuka)
+                                <span class="badge bg-success mb-2">
+                                    <i class="bi bi-unlock me-1"></i>Pendaftaran Dibuka
+                                </span>
+                                <p class="small text-muted mb-2">
+                                    <i class="bi bi-calendar-x me-1"></i>
+                                    Batas pendaftaran: <strong>{{ $kegiatan->batas_pendaftaran->translatedFormat('d F Y') }}</strong>
+                                </p>
+                                @if ($kegiatan->sisa_hari_pendaftaran === 0)
+                                    <p class="small text-danger fw-semibold mb-3">
+                                        <i class="bi bi-exclamation-triangle me-1"></i>Hari terakhir pendaftaran!
+                                    </p>
+                                @elseif ($kegiatan->sisa_hari_pendaftaran === 1)
+                                    <p class="small text-warning fw-semibold mb-3">
+                                        <i class="bi bi-clock me-1"></i>Tersisa 1 hari lagi
+                                    </p>
+                                @else
+                                    <p class="small text-muted mb-3">
+                                        Tersisa {{ $kegiatan->sisa_hari_pendaftaran }} hari lagi
+                                    </p>
+                                @endif
+                                <a href="{{ route('kegiatan.daftar', $kegiatan->id) }}" class="btn btn-primary w-100">
+                                    <i class="bi bi-pencil-square me-1"></i> Daftar Sekarang
+                                </a>
+                            @elseif ($kegiatan->buka_pendaftaran)
+                                <span class="badge bg-secondary mb-2">
+                                    <i class="bi bi-lock me-1"></i>Pendaftaran Ditutup
+                                </span>
+                                <p class="small text-muted mb-0">
+                                    @if ($kegiatan->batas_pendaftaran)
+                                        Batas pendaftaran telah berakhir pada
+                                        <strong>{{ $kegiatan->batas_pendaftaran->translatedFormat('d F Y') }}</strong>.
+                                    @else
+                                        Batas pendaftaran belum ditentukan sehingga formulir belum dibuka.
+                                    @endif
+                                </p>
+                            @else
+                                <span class="badge bg-light text-dark border mb-2">
+                                    <i class="bi bi-info-circle me-1"></i>Tidak Membuka Pendaftaran Online
+                                </span>
+                                <p class="small text-muted mb-0">
+                                    Kegiatan ini tidak membuka pendaftaran online melalui portal.
+                                </p>
+                            @endif
+                        </div>
+                    </div>
+
                     <a href="{{ route('kegiatan.index') }}" class="btn btn-outline-primary w-100 mt-3">
                         <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar Kegiatan
                     </a>

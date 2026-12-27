@@ -36,6 +36,9 @@
                     <a class="nav-link {{ request()->is('pendaftaran*') ? 'active fw-semibold' : '' }}" href="{{ route('pendaftaran.index') }}">Pendaftaran</a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link {{ request()->is('cek-pendaftaran*') ? 'active fw-semibold' : '' }}" href="{{ route('cek-pendaftaran.index') }}">Cek Pendaftaran</a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link {{ request()->is('dokumentasi*') ? 'active fw-semibold' : '' }}" href="{{ route('dokumentasi.index') }}">Dokumentasi</a>
                 </li>
                 <li class="nav-item">

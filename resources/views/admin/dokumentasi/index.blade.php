@@ -18,11 +18,22 @@
     <div class="card border-0 shadow-sm mb-3">
         <div class="card-body py-3">
             <form method="GET" action="{{ route('admin.dokumentasi.index') }}" class="row g-2 align-items-center">
-                <div class="col-md-5">
+                <div class="col-md-4">
                     <input type="text" name="q" value="{{ $search }}"
                            class="form-control" placeholder="Cari nama dokumentasi...">
                 </div>
                 <div class="col-md-3">
+                    <select name="kegiatan_id" class="form-select">
+                        <option value="">Semua Kegiatan</option>
+                        <option value="umum" {{ $kegiatanId === 'umum' ? 'selected' : '' }}>Galeri Umum (Tanpa Kegiatan)</option>
+                        @foreach ($daftarKegiatan as $keg)
+                            <option value="{{ $keg->id }}" {{ $kegiatanId === (string) $keg->id ? 'selected' : '' }}>
+                                {{ $keg->nama }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-2">
                     <select name="tahun" class="form-select">
                         <option value="">Semua Tahun</option>
                         @foreach ($daftarTahun as $th)
@@ -36,7 +47,7 @@
                     <button type="submit" class="btn btn-primary">
                         <i class="bi bi-search me-1"></i> Filter
                     </button>
-                    @if ($search !== '' || ($tahun !== null && $tahun !== ''))
+                    @if ($search !== '' || ($tahun !== null && $tahun !== '') || $kegiatanId !== '')
                         <a href="{{ route('admin.dokumentasi.index') }}" class="btn btn-outline-secondary">Reset</a>
                     @endif
                 </div>

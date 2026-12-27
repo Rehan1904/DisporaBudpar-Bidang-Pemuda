@@ -40,12 +40,15 @@
     </div>
 
     <div class="col-md-4">
-        <label for="peserta" class="form-label fw-semibold">Jumlah Peserta</label>
+        <label for="peserta" class="form-label fw-semibold">
+            Peserta (Data Lama / Manual)
+        </label>
         <input type="number" name="peserta" id="peserta" min="0"
                value="{{ old('peserta', $isEdit ? $kegiatan->peserta : '') }}"
                class="form-control @error('peserta') is-invalid @enderror"
                placeholder="Contoh: 30">
         @error('peserta') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        <div class="form-text">Opsional. Terpisah dari pendaftar online &amp; kehadiran.</div>
     </div>
 
     <div class="col-md-8">
@@ -56,6 +59,38 @@
         <div class="form-text">
             Format: JPG, JPEG, PNG, WEBP. Maks 3 MB.
             @if ($isEdit) Kosongkan jika tidak ingin mengganti gambar. @endif
+        </div>
+    </div>
+
+    {{-- PENGATURAN PENDAFTARAN ONLINE --}}
+    <div class="col-12">
+        <div class="border rounded bg-light p-3">
+            <h3 class="h6 fw-bold mb-2">
+                <i class="bi bi-clipboard-check text-primary me-1"></i> Pengaturan Pendaftaran Online
+            </h3>
+            <div class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <div class="form-check form-switch mb-1">
+                        <input class="form-check-input" type="checkbox" role="switch"
+                               id="buka_pendaftaran" name="buka_pendaftaran" value="1"
+                               {{ old('buka_pendaftaran', $isEdit ? $kegiatan->buka_pendaftaran : false) ? 'checked' : '' }}>
+                        <label class="form-check-label fw-semibold" for="buka_pendaftaran">
+                            Aktifkan pendaftaran internal di website
+                        </label>
+                    </div>
+                    <div class="form-text">
+                        Jika aktif dan batas pendaftaran belum lewat, pengunjung dapat mendaftar langsung (individu atau tim).
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label for="batas_pendaftaran" class="form-label fw-semibold mb-1">Batas Pendaftaran</label>
+                    <input type="date" name="batas_pendaftaran" id="batas_pendaftaran"
+                           value="{{ old('batas_pendaftaran', $isEdit && $kegiatan->batas_pendaftaran ? $kegiatan->batas_pendaftaran->format('Y-m-d') : '') }}"
+                           class="form-control @error('batas_pendaftaran') is-invalid @enderror">
+                    @error('batas_pendaftaran') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    <div class="form-text">Wajib diisi saat pendaftaran online diaktifkan.</div>
+                </div>
+            </div>
         </div>
     </div>
 

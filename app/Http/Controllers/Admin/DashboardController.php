@@ -6,53 +6,76 @@ use App\Http\Controllers\Controller;
 use App\Models\Anggota;
 use App\Models\Dokumentasi;
 use App\Models\Kegiatan;
-use App\Models\Pendaftaran;
+use App\Models\PendaftarKegiatan;
 
 class DashboardController extends Controller
 {
     public function index()
     {
+        $totalPendaftar = PendaftarKegiatan::count();
+        $totalHadir     = PendaftarKegiatan::hadir()->count();
+        $kegiatanDibuka = Kegiatan::pendaftaranDibuka()->count();
+
         $statistik = [
             [
-                'label' => 'Anggota',
+                'label'  => 'Total Anggota',
                 'jumlah' => Anggota::count(),
-                'icon'  => 'bi-people',
-                'warna' => 'primary',
-                'url'   => url('/admin/anggota'),
+                'icon'   => 'bi-people',
+                'warna'  => 'primary',
+                'url'    => route('admin.anggota.index'),
             ],
             [
-                'label' => 'Kegiatan',
+                'label'  => 'Total Kegiatan',
                 'jumlah' => Kegiatan::count(),
-                'icon'  => 'bi-calendar-event',
-                'warna' => 'info',
-                'url'   => url('/admin/kegiatan'),
+                'icon'   => 'bi-calendar-event',
+                'warna'  => 'info',
+                'url'    => route('admin.kegiatan.index'),
             ],
             [
-                'label' => 'Dokumentasi',
+                'label'  => 'Pendaftaran Dibuka',
+                'jumlah' => $kegiatanDibuka,
+                'icon'   => 'bi-unlock',
+                'warna'  => 'success',
+                'url'    => route('admin.kegiatan.index', ['status_pendaftaran' => 'dibuka']),
+            ],
+            [
+                'label'  => 'Jumlah Dokumentasi',
                 'jumlah' => Dokumentasi::count(),
-                'icon'  => 'bi-images',
-                'warna' => 'success',
-                'url'   => url('/admin/dokumentasi'),
-            ],
-            [
-                'label' => 'Pendaftaran',
-                'jumlah' => Pendaftaran::count(),
-                'icon'  => 'bi-clipboard-check',
-                'warna' => 'warning',
-                'url'   => url('/admin/pendaftaran'),
+                'icon'   => 'bi-images',
+                'warna'  => 'secondary',
+                'url'    => route('admin.dokumentasi.index'),
             ],
         ];
 
-        $pendaftaranDibuka  = Pendaftaran::dibuka()->count();
-        $pendaftaranDitutup = Pendaftaran::ditutup()->count();
+        $perbandinganPendaftar = Kegiatan::withCount([
+            'pendaftar',
+            'dokumentasi',
+            'pendaftar as jumlah_hadir' => fn ($q) => $q->where('status_kehadiran', PendaftarKegiatan::STATUS_HADIR),
+        ])
+            ->orderByDesc('pendaftar_count')
+            ->orderByDesc('tanggal')
+            ->limit(8)
+            ->get()
+            ->map(function ($k) use ($totalPendaftar) {
+                $k->proporsi_pendaftar = $totalPendaftar > 0
+                    ? round(($k->pendaftar_count / $totalPendaftar) * 100, 1)
+                    : 0;
+                return $k;
+            });
 
-        $kegiatanTerbaru = Kegiatan::orderByDesc('tanggal')->limit(5)->get();
-        $anggotaTerbaru  = Anggota::orderByDesc('created_at')->limit(5)->get();
+        $kegiatanTerbaru = Kegiatan::withCount(['pendaftar', 'dokumentasi'])
+            ->orderByDesc('tanggal')
+            ->limit(5)
+            ->get();
+
+        $anggotaTerbaru = Anggota::orderByDesc('created_at')->limit(5)->get();
 
         return view('admin.dashboard', compact(
             'statistik',
-            'pendaftaranDibuka',
-            'pendaftaranDitutup',
+            'totalPendaftar',
+            'totalHadir',
+            'kegiatanDibuka',
+            'perbandinganPendaftar',
             'kegiatanTerbaru',
             'anggotaTerbaru'
         ));
