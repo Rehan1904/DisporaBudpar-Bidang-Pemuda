@@ -35,7 +35,7 @@
     <li>
         <a href="{{ route('admin.pendaftaran.index') }}"
            class="admin-nav-link {{ request()->is('admin/pendaftaran*') ? 'active' : '' }}">
-            <i class="bi bi-clipboard-check"></i> <span>Pendaftaran</span>
+            <i class="bi bi-clipboard-check"></i> <span>Data Pendaftar</span>
         </a>
     </li>
 
@@ -51,6 +51,30 @@
         <a href="{{ route('admin.laporan.anggota') }}"
            class="admin-nav-link {{ request()->routeIs('admin.laporan.anggota') ? 'active' : '' }}">
             <i class="bi bi-file-earmark-person"></i> <span>Laporan Anggota</span>
+        </a>
+    </li>
+    <li>
+        <a href="{{ route('admin.laporan.kegiatan') }}"
+           class="admin-nav-link {{ request()->routeIs('admin.laporan.kegiatan') ? 'active' : '' }}">
+            <i class="bi bi-calendar2-week"></i> <span>Laporan Kegiatan</span>
+        </a>
+    </li>
+    <li>
+        <a href="{{ route('admin.laporan.pendaftar') }}"
+           class="admin-nav-link {{ request()->routeIs('admin.laporan.pendaftar') ? 'active' : '' }}">
+            <i class="bi bi-person-lines-fill"></i> <span>Laporan Pendaftar</span>
+        </a>
+    </li>
+    <li>
+        <a href="{{ route('admin.laporan.dokumentasi') }}"
+           class="admin-nav-link {{ request()->routeIs('admin.laporan.dokumentasi') ? 'active' : '' }}">
+            <i class="bi bi-images"></i> <span>Laporan Dokumentasi</span>
+        </a>
+    </li>
+    <li>
+        <a href="{{ route('admin.laporan.tahunan') }}"
+           class="admin-nav-link {{ request()->routeIs('admin.laporan.tahunan') ? 'active' : '' }}">
+            <i class="bi bi-journal-text"></i> <span>Rekap Tahunan</span>
         </a>
     </li>
 
