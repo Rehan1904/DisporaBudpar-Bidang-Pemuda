@@ -28,6 +28,8 @@ Route::get('/anggota', [AnggotaController::class, 'index'])->name('anggota.index
 
 Route::get('/kegiatan', [KegiatanController::class, 'index'])->name('kegiatan.index');
 Route::get('/kegiatan/{id}', [KegiatanController::class, 'show'])->name('kegiatan.show');
+Route::get('/kegiatan/{id}/daftar', [KegiatanController::class, 'showDaftar'])->name('kegiatan.daftar');
+Route::post('/kegiatan/{id}/daftar', [KegiatanController::class, 'storeDaftar'])->middleware('throttle:10,1')->name('kegiatan.daftar.store');
 
 Route::get('/pendaftaran', [PendaftaranController::class, 'index'])->name('pendaftaran.index');
 Route::get('/pendaftaran/{id}', [PendaftaranController::class, 'show'])->name('pendaftaran.show');
@@ -65,9 +67,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->except(['show'])
             ->parameters(['dokumentasi' => 'dokumentasi']);
 
-        Route::resource('pendaftaran', AdminPendaftaranController::class)
-            ->except(['show'])
-            ->parameters(['pendaftaran' => 'pendaftaran']);
+        Route::prefix('pendaftaran')->name('pendaftaran.')->group(function () {
+            Route::get('/', [AdminPendaftaranController::class, 'index'])->name('index');
+            Route::get('/{pendaftar}', [AdminPendaftaranController::class, 'show'])->name('show');
+            Route::patch('/{pendaftar}/kehadiran', [AdminPendaftaranController::class, 'updateKehadiran'])->name('kehadiran');
+            Route::delete('/{pendaftar}', [AdminPendaftaranController::class, 'destroy'])->name('destroy');
+        });
 
         Route::prefix('laporan')->name('laporan.')->group(function () {
             Route::get('/', [LaporanController::class, 'index'])->name('index');

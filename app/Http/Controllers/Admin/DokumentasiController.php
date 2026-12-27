@@ -14,8 +14,9 @@ class DokumentasiController extends Controller
 {
     public function index(Request $request)
     {
-        $search = trim((string) $request->query('q', ''));
-        $tahun  = $request->query('tahun');
+        $search     = trim((string) $request->query('q', ''));
+        $tahun      = $request->query('tahun');
+        $kegiatanId = trim((string) $request->query('kegiatan_id', ''));
 
         $query = Dokumentasi::with('kegiatan');
 
@@ -27,6 +28,14 @@ class DokumentasiController extends Controller
             $query->where('tahun', (int) $tahun);
         }
 
+        if ($kegiatanId === 'umum') {
+            $query->whereNull('kegiatan_id');
+        } elseif ($kegiatanId !== '' && ctype_digit($kegiatanId)) {
+            $query->where('kegiatan_id', (int) $kegiatanId);
+        } else {
+            $kegiatanId = '';
+        }
+
         $dokumentasi = $query->orderByDesc('tanggal')->orderByDesc('id')->paginate(12)->withQueryString();
 
         $daftarTahun = Dokumentasi::whereNotNull('tahun')
@@ -34,7 +43,16 @@ class DokumentasiController extends Controller
                                   ->orderByDesc('tahun')
                                   ->pluck('tahun');
 
-        return view('admin.dokumentasi.index', compact('dokumentasi', 'search', 'tahun', 'daftarTahun'));
+        $daftarKegiatan = Kegiatan::orderBy('nama')->get(['id', 'nama']);
+
+        return view('admin.dokumentasi.index', compact(
+            'dokumentasi',
+            'search',
+            'tahun',
+            'kegiatanId',
+            'daftarTahun',
+            'daftarKegiatan'
+        ));
     }
 
     public function create()

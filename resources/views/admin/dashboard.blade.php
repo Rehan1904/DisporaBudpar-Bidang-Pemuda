@@ -7,10 +7,10 @@
 
     <div class="mb-4">
         <h2 class="h4 fw-bold mb-1">Selamat datang, {{ auth()->user()->name }}</h2>
-        <p class="text-muted mb-0">Berikut ringkasan data Portal Pemuda Banjarbaru.</p>
+        <p class="text-muted mb-0">Ringkasan data aktual Portal Pemuda Banjarbaru dari database.</p>
     </div>
 
-    {{-- STATISTIK --}}
+    {{-- STATISTIK UTAMA --}}
     <div class="row g-3 mb-4">
         @foreach ($statistik as $stat)
             <div class="col-6 col-lg-3">
@@ -33,29 +33,106 @@
         @endforeach
     </div>
 
-    {{-- STATUS PENDAFTARAN --}}
+    {{-- STATISTIK PENDAFTAR & KEHADIRAN --}}
     <div class="row g-3 mb-4">
         <div class="col-md-6">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-muted small mb-1"><i class="bi bi-unlock me-1"></i>Pendaftaran Dibuka</p>
-                        <h3 class="fw-bold text-success mb-0">{{ $pendaftaranDibuka }}</h3>
+            <a href="{{ route('admin.pendaftaran.index') }}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted small mb-1"><i class="bi bi-person-plus me-1"></i>Total Pendaftar</p>
+                            <h3 class="fw-bold text-primary mb-0">{{ $totalPendaftar }}</h3>
+                            <small class="text-muted">Seluruh peserta terdaftar melalui formulir website</small>
+                        </div>
+                        <i class="bi bi-person-plus text-primary" style="font-size: 2.5rem; opacity: .25;"></i>
                     </div>
-                    <i class="bi bi-unlock text-success" style="font-size: 2.5rem; opacity: .3;"></i>
                 </div>
-            </div>
+            </a>
         </div>
         <div class="col-md-6">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-muted small mb-1"><i class="bi bi-lock me-1"></i>Pendaftaran Ditutup</p>
-                        <h3 class="fw-bold text-secondary mb-0">{{ $pendaftaranDitutup }}</h3>
+            <a href="{{ route('admin.pendaftaran.index', ['status_kehadiran' => 'Hadir']) }}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted small mb-1"><i class="bi bi-check2-circle me-1"></i>Total Peserta Hadir</p>
+                            <h3 class="fw-bold text-success mb-0">{{ $totalHadir }}</h3>
+                            <small class="text-muted">Berdasarkan pencatatan status kehadiran oleh admin</small>
+                        </div>
+                        <i class="bi bi-check2-circle text-success" style="font-size: 2.5rem; opacity: .25;"></i>
                     </div>
-                    <i class="bi bi-lock text-secondary" style="font-size: 2.5rem; opacity: .3;"></i>
                 </div>
-            </div>
+            </a>
+        </div>
+    </div>
+
+    {{-- PERBANDINGAN JUMLAH PENDAFTAR ANTAR KEGIATAN --}}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+            <h3 class="h6 fw-semibold mb-0">
+                <i class="bi bi-bar-chart-line me-1"></i> Proporsi Pendaftar Antar Kegiatan
+            </h3>
+            <a href="{{ route('admin.kegiatan.index') }}" class="btn btn-sm btn-outline-primary">
+                Kelola Kegiatan
+            </a>
+        </div>
+        <div class="card-body">
+            @if ($perbandinganPendaftar->isEmpty())
+                <p class="text-muted text-center mb-0 py-3">Belum ada data kegiatan.</p>
+            @else
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Kegiatan</th>
+                                <th class="text-center" style="width: 120px;">Jumlah Pendaftar</th>
+                                <th class="text-center" style="width: 110px;">Jumlah Hadir</th>
+                                <th class="text-center" style="width: 110px;">Dokumentasi</th>
+                                <th style="width: 240px;">Proporsi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($perbandinganPendaftar as $k)
+                                <tr>
+                                    <td>
+                                        <a href="{{ route('admin.pendaftaran.index', ['kegiatan_id' => $k->id]) }}"
+                                           class="text-decoration-none fw-semibold">
+                                            {{ $k->nama }}
+                                        </a>
+                                        <div class="small text-muted">{{ $k->tanggal->translatedFormat('d M Y') }}</div>
+                                    </td>
+                                    <td class="text-center fw-semibold">{{ $k->pendaftar_count }}</td>
+                                    <td class="text-center text-success">{{ $k->jumlah_hadir }}</td>
+                                    <td class="text-center">
+                                        <a href="{{ route('admin.dokumentasi.index', ['kegiatan_id' => $k->id]) }}"
+                                           class="text-decoration-none">
+                                            {{ $k->dokumentasi_count }} foto
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="progress flex-grow-1" style="height: 10px;">
+                                                <div class="progress-bar bg-primary" role="progressbar"
+                                                     style="width: {{ $k->proporsi_pendaftar }}%;"
+                                                     aria-valuenow="{{ $k->proporsi_pendaftar }}"
+                                                     aria-valuemin="0" aria-valuemax="100"></div>
+                                            </div>
+                                            <span class="small text-muted" style="min-width: 44px;">
+                                                {{ number_format($k->proporsi_pendaftar, 1) }}%
+                                            </span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                @if ($totalPendaftar === 0)
+                    <p class="small text-muted mb-0 mt-3">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Belum ada pendaftar masuk melalui formulir internal. Proporsi akan terisi otomatis saat peserta mendaftar.
+                    </p>
+                @endif
+            @endif
         </div>
     </div>
 
@@ -77,7 +154,16 @@
                                         <div class="fw-semibold small">{{ $k->nama }}</div>
                                         <small class="text-muted">{{ $k->tanggal->translatedFormat('d M Y') }}</small>
                                     </div>
-                                    <span class="badge bg-primary-subtle text-primary-emphasis">{{ $k->peserta ?? 0 }} peserta</span>
+                                    <div class="d-flex gap-1">
+                                        <a href="{{ route('admin.pendaftaran.index', ['kegiatan_id' => $k->id]) }}"
+                                           class="badge bg-primary-subtle text-primary-emphasis text-decoration-none">
+                                            {{ $k->pendaftar_count }} pendaftar
+                                        </a>
+                                        <a href="{{ route('admin.dokumentasi.index', ['kegiatan_id' => $k->id]) }}"
+                                           class="badge bg-success-subtle text-success-emphasis text-decoration-none">
+                                            {{ $k->dokumentasi_count }} foto
+                                        </a>
+                                    </div>
                                 </li>
                             @endforeach
                         </ul>

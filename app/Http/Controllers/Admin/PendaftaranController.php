@@ -3,112 +3,108 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Pendaftaran;
+use App\Models\Kegiatan;
+use App\Models\PendaftarKegiatan;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class PendaftaranController extends Controller
 {
+    /**
+     * Daftar pendaftar kegiatan/lomba yang masuk melalui formulir internal website.
+     * Tabel legacy `pendaftaran` tetap disimpan utuh di database dan tidak digunakan di sini.
+     */
     public function index(Request $request)
     {
-        $search = trim((string) $request->query('q', ''));
+        $search          = trim((string) $request->query('q', ''));
+        $kegiatanId      = trim((string) $request->query('kegiatan_id', ''));
+        $statusKehadiran = trim((string) $request->query('status_kehadiran', ''));
 
-        $query = Pendaftaran::query();
+        $query = PendaftarKegiatan::with('kegiatan');
+
+        if ($kegiatanId !== '' && ctype_digit($kegiatanId)) {
+            $query->where('kegiatan_id', (int) $kegiatanId);
+        } else {
+            $kegiatanId = '';
+        }
+
+        if (in_array($statusKehadiran, PendaftarKegiatan::STATUS_KEHADIRAN_LIST, true)) {
+            $query->where('status_kehadiran', $statusKehadiran);
+        } else {
+            $statusKehadiran = '';
+        }
 
         if ($search !== '') {
-            $query->where('judul', 'like', '%' . $search . '%');
+            $query->where(function ($q) use ($search) {
+                $q->where('nama', 'like', '%' . $search . '%')
+                    ->orWhere('email', 'like', '%' . $search . '%')
+                    ->orWhere('no_hp', 'like', '%' . $search . '%')
+                    ->orWhere('nama_tim', 'like', '%' . $search . '%')
+                    ->orWhere('asal_instansi', 'like', '%' . $search . '%');
+            });
         }
 
-        $pendaftaran = $query->orderByDesc('batas_pendaftaran')->paginate(10)->withQueryString();
+        $ringkasan = [
+            'total'         => (clone $query)->count(),
+            'hadir'         => (clone $query)->where('status_kehadiran', PendaftarKegiatan::STATUS_HADIR)->count(),
+            'tidak_hadir'   => (clone $query)->where('status_kehadiran', PendaftarKegiatan::STATUS_TIDAK_HADIR)->count(),
+            'belum_dicatat' => (clone $query)->where('status_kehadiran', PendaftarKegiatan::STATUS_BELUM_DICATAT)->count(),
+        ];
 
-        return view('admin.pendaftaran.index', compact('pendaftaran', 'search'));
+        $pendaftar = $query->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate(15)
+            ->withQueryString();
+
+        $daftarKegiatan = Kegiatan::withCount('pendaftar')
+            ->orderByDesc('tanggal')
+            ->get(['id', 'nama', 'tanggal']);
+
+        $kegiatanTerpilih = $kegiatanId !== ''
+            ? $daftarKegiatan->firstWhere('id', (int) $kegiatanId)
+            : null;
+
+        return view('admin.pendaftaran.index', compact(
+            'pendaftar',
+            'search',
+            'kegiatanId',
+            'kegiatanTerpilih',
+            'statusKehadiran',
+            'daftarKegiatan',
+            'ringkasan'
+        ));
     }
 
-    public function create()
+    public function show(PendaftarKegiatan $pendaftar)
     {
-        return view('admin.pendaftaran.create');
+        $pendaftar->load(['kegiatan' => fn ($q) => $q->withCount('dokumentasi')]);
+
+        return view('admin.pendaftaran.show', compact('pendaftar'));
     }
 
-    public function store(Request $request)
-    {
-        $data = $this->validateData($request, false);
-
-        if ($request->hasFile('foto')) {
-            $data['foto'] = $request->file('foto')->store('pendaftaran', 'public');
-        }
-
-        Pendaftaran::create($data);
-
-        return redirect()
-            ->route('admin.pendaftaran.index')
-            ->with('sukses', 'Pendaftaran berhasil ditambahkan.');
-    }
-
-    public function edit(Pendaftaran $pendaftaran)
-    {
-        return view('admin.pendaftaran.edit', compact('pendaftaran'));
-    }
-
-    public function update(Request $request, Pendaftaran $pendaftaran)
-    {
-        $data = $this->validateData($request, true);
-
-        if ($request->hasFile('foto')) {
-            if ($pendaftaran->foto && !Str::startsWith($pendaftaran->foto, ['http://', 'https://'])) {
-                Storage::disk('public')->delete($pendaftaran->foto);
-            }
-
-            $data['foto'] = $request->file('foto')->store('pendaftaran', 'public');
-        }
-
-        $pendaftaran->update($data);
-
-        return redirect()
-            ->route('admin.pendaftaran.index')
-            ->with('sukses', 'Pendaftaran berhasil diperbarui.');
-    }
-
-    public function destroy(Pendaftaran $pendaftaran)
-    {
-        if ($pendaftaran->foto && !Str::startsWith($pendaftaran->foto, ['http://', 'https://'])) {
-            Storage::disk('public')->delete($pendaftaran->foto);
-        }
-
-        $pendaftaran->delete();
-
-        return redirect()
-            ->route('admin.pendaftaran.index')
-            ->with('sukses', 'Pendaftaran berhasil dihapus.');
-    }
-
-    private function validateData(Request $request, bool $isUpdate = false): array
+    public function updateKehadiran(Request $request, PendaftarKegiatan $pendaftar)
     {
         $validated = $request->validate([
-            'judul'             => ['required', 'string', 'max:255'],
-            'deskripsi'         => ['required', 'string'],
-            'foto'              => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
-            'link_pendaftaran'  => ['required', 'url', 'max:255'],
-            'batas_pendaftaran' => ['required', 'date'],
-            'penyelenggara'     => ['nullable', 'string', 'max:255'],
-            'lokasi'            => ['nullable', 'string', 'max:255'],
-            'kategori'          => ['nullable', 'string', 'max:100'],
-            'tanggal_lomba'     => ['nullable', 'date'],
+            'status_kehadiran' => ['required', Rule::in(PendaftarKegiatan::STATUS_KEHADIRAN_LIST)],
         ], [
-            'judul.required'             => 'Judul pendaftaran wajib diisi.',
-            'deskripsi.required'         => 'Deskripsi wajib diisi.',
-            'foto.image'                 => 'File harus berupa gambar.',
-            'foto.mimes'                 => 'Format foto harus jpg, jpeg, png, atau webp.',
-            'foto.max'                   => 'Ukuran foto maksimal 3 MB.',
-            'link_pendaftaran.required'  => 'Link pendaftaran wajib diisi.',
-            'link_pendaftaran.url'       => 'Format link tidak valid. Harus diawali http:// atau https://',
-            'batas_pendaftaran.required' => 'Batas pendaftaran wajib diisi.',
-            'batas_pendaftaran.date'     => 'Format batas pendaftaran tidak valid.',
-            'tanggal_lomba.date'         => 'Format tanggal lomba tidak valid.',
+            'status_kehadiran.required' => 'Status kehadiran wajib dipilih.',
+            'status_kehadiran.in'       => 'Status kehadiran tidak valid.',
         ]);
 
-        unset($validated['foto']);
+        $pendaftar->update([
+            'status_kehadiran' => $validated['status_kehadiran'],
+        ]);
 
-        return $validated;
+        return back()->with('sukses', "Status kehadiran {$pendaftar->nama} diperbarui menjadi \"{$validated['status_kehadiran']}\".");
+    }
+
+    public function destroy(PendaftarKegiatan $pendaftar)
+    {
+        $nama = $pendaftar->nama;
+        $pendaftar->delete();
+
+        return redirect()
+            ->route('admin.pendaftaran.index')
+            ->with('sukses', "Data pendaftar \"{$nama}\" berhasil dihapus.");
     }
 }
