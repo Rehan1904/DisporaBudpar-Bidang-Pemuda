@@ -151,6 +151,40 @@
                                 <i class="bi bi-shield-lock me-1"></i>
                                 Untuk melindungi privasi, data hanya ditampilkan jika kombinasi kode registrasi dan nomor HP cocok.
                             </div>
+
+                            <hr class="my-3">
+
+                            <div class="text-center">
+                                <a class="small fw-semibold text-decoration-none"
+                                   data-bs-toggle="collapse" href="#bantuanLupaKode"
+                                   role="button" aria-expanded="false" aria-controls="bantuanLupaKode">
+                                    <i class="bi bi-question-circle me-1"></i>Lupa Kode Registrasi?
+                                </a>
+                            </div>
+
+                            <div class="collapse mt-3" id="bantuanLupaKode">
+                                <div class="border rounded bg-light p-3 small">
+                                    <p class="fw-semibold mb-1">Bantuan Pemulihan Kode Registrasi</p>
+                                    <p class="text-muted mb-3">
+                                        Saat ini portal belum menggunakan verifikasi OTP otomatis. Jika Anda lupa kode registrasi <code>REG-xxxx</code>,
+                                        silakan hubungi petugas Bidang Pemuda untuk meminta bantuan pengecekan setelah verifikasi identitas secara manual.
+                                    </p>
+                                    @if (!empty($waBantuanUrl))
+                                        <a href="{{ $waBantuanUrl }}"
+                                           target="_blank" rel="noopener noreferrer"
+                                           class="btn btn-success btn-sm w-100">
+                                            <i class="bi bi-whatsapp me-1"></i> Hubungi Operator via WhatsApp
+                                        </a>
+                                        <div class="text-muted mt-2" style="font-size: 0.78rem;">
+                                            Pesan akan terbuka otomatis dengan template umum. Silakan isi nama dan nama kegiatan/lomba Anda sendiri sebelum mengirim.
+                                        </div>
+                                    @else
+                                        <div class="text-muted">
+                                            Tautan WhatsApp operator belum diatur. Silakan hubungi kantor Bidang Pemuda Disporabudpar Kota Banjarbaru melalui informasi pada halaman <a href="{{ route('tentang.index') }}">Tentang</a>.
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
                         </div>
                     </div>
 

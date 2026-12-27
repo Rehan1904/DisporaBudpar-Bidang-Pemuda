@@ -3,13 +3,25 @@
 namespace App\Http\Controllers;
 
 use App\Models\PendaftarKegiatan;
+use App\Models\Pengaturan;
 use Illuminate\Http\Request;
 
 class CekPendaftaranController extends Controller
 {
     public function index()
     {
-        return view('public.cek-pendaftaran');
+        $waRaw = trim((string) Pengaturan::where('key', 'wa_link')->value('value'));
+        $waBantuanUrl = null;
+
+        if ($waRaw !== '' && preg_match('#^https?://#i', $waRaw)) {
+            $pesan = "Halo Operator Bidang Pemuda Disporabudpar Kota Banjarbaru, saya lupa kode registrasi pendaftaran saya. Mohon bantuan pengecekan data.\n\n"
+                . "Nama Peserta: \n"
+                . "Nama Kegiatan/Lomba: ";
+            $separator = str_contains($waRaw, '?') ? '&' : '?';
+            $waBantuanUrl = $waRaw . $separator . 'text=' . rawurlencode($pesan);
+        }
+
+        return view('public.cek-pendaftaran', compact('waBantuanUrl'));
     }
 
     /**

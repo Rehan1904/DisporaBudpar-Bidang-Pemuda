@@ -81,6 +81,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::prefix('pendaftaran')->name('pendaftaran.')->group(function () {
             Route::get('/', [AdminPendaftaranController::class, 'index'])->name('index');
+            Route::patch('/kehadiran-massal', [AdminPendaftaranController::class, 'updateKehadiranMassal'])->name('kehadiran.massal');
             Route::get('/{pendaftar}', [AdminPendaftaranController::class, 'show'])->name('show');
             Route::patch('/{pendaftar}/kehadiran', [AdminPendaftaranController::class, 'updateKehadiran'])->name('kehadiran');
             Route::delete('/{pendaftar}', [AdminPendaftaranController::class, 'destroy'])->name('destroy');

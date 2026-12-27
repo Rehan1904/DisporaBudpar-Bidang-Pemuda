@@ -107,12 +107,67 @@
         </div>
     </div>
 
+    {{-- ERROR VALIDASI (TERMASUK KEHADIRAN MASSAL) --}}
+    @if ($errors->any())
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-circle me-1"></i>
+            {{ $errors->first() }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    <div id="alertPilihKosong" class="alert alert-warning d-none py-2 small" role="alert">
+        <i class="bi bi-exclamation-triangle me-1"></i>
+        Pilih minimal satu peserta dengan mencentang kotak di samping nama peserta terlebih dahulu.
+    </div>
+
+    {{-- AKSI KEHADIRAN MASSAL --}}
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body py-3">
+            <form method="POST" action="{{ route('admin.pendaftaran.kehadiran.massal') }}"
+                  id="formKehadiranMassal" class="row g-2 align-items-center">
+                @csrf
+                @method('PATCH')
+                <div id="containerIdsMassal"></div>
+
+                <div class="col-auto">
+                    <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-2">
+                        <span id="jumlahTerpilih">0</span> peserta terpilih
+                    </span>
+                </div>
+                <div class="col-auto">
+                    <label for="statusKehadiranMassal" class="visually-hidden">Status kehadiran tujuan</label>
+                    <select name="status_kehadiran" id="statusKehadiranMassal" class="form-select form-select-sm">
+                        <option value="{{ \App\Models\PendaftarKegiatan::STATUS_HADIR }}">Hadir</option>
+                        <option value="{{ \App\Models\PendaftarKegiatan::STATUS_TIDAK_HADIR }}">Tidak Hadir</option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="button" id="btnBukaModalMassal" class="btn btn-sm btn-primary">
+                        <i class="bi bi-check2-square me-1"></i> Ubah Status Kehadiran
+                    </button>
+                </div>
+                @if ($pendaftar->hasPages())
+                    <div class="col-12 col-lg ms-lg-auto text-muted small">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Pilihan <em>Pilih Semua</em> hanya mencakup peserta pada halaman yang sedang ditampilkan.
+                    </div>
+                @endif
+            </form>
+        </div>
+    </div>
+
     {{-- TABEL PENDAFTAR --}}
     <div class="card border-0 shadow-sm">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
+                        <th style="width: 40px;" class="text-center">
+                            <input type="checkbox" id="checkSemua" class="form-check-input"
+                                   title="Pilih semua peserta pada halaman ini"
+                                   aria-label="Pilih semua peserta pada halaman ini">
+                        </th>
                         <th style="width: 50px;">No</th>
                         <th>Kode &amp; Nama</th>
                         <th>Kegiatan</th>
@@ -126,6 +181,11 @@
                 <tbody>
                     @forelse ($pendaftar as $i => $p)
                         <tr>
+                            <td class="text-center">
+                                <input type="checkbox" class="form-check-input check-pendaftar"
+                                       value="{{ $p->id }}"
+                                       aria-label="Pilih {{ $p->nama }}">
+                            </td>
                             <td class="text-muted">{{ $pendaftar->firstItem() + $i }}</td>
                             <td>
                                 <div class="fw-semibold">{{ $p->nama }}</div>
@@ -182,7 +242,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="text-center text-muted py-4">
+                            <td colspan="9" class="text-center text-muted py-4">
                                 <i class="bi bi-inbox fs-3 d-block mb-2"></i>
                                 Belum ada data pendaftar{{ ($search !== '' || $kegiatanId !== '' || $statusKehadiran !== '') ? ' yang cocok dengan filter' : '' }}.
                             </td>
@@ -197,6 +257,33 @@
                 {{ $pendaftar->links() }}
             </div>
         @endif
+    </div>
+
+    {{-- MODAL KONFIRMASI KEHADIRAN MASSAL --}}
+    <div class="modal fade" id="modalKehadiranMassal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Konfirmasi Ubah Status Kehadiran</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0">
+                        Ubah status kehadiran untuk <strong id="modalMassalJumlah">0</strong> peserta terpilih
+                        menjadi <strong id="modalMassalStatus">Hadir</strong>?
+                    </p>
+                    <p class="text-muted small mb-0 mt-2">
+                        Peserta yang tidak dicentang tidak akan mengalami perubahan.
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary" id="btnKonfirmasiMassal">
+                        <i class="bi bi-check-lg me-1"></i> Ya, Perbarui
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="modal fade" id="modalHapusPendaftar" tabindex="-1" aria-hidden="true">
@@ -237,6 +324,75 @@
                 document.getElementById('formHapusPendaftar').action = btn.getAttribute('data-url');
             });
         }
+
+        // Logika pilihan massal kehadiran
+        var checkSemua = document.getElementById('checkSemua');
+        var itemChecks = Array.from(document.querySelectorAll('.check-pendaftar'));
+        var jumlahEl = document.getElementById('jumlahTerpilih');
+        var alertKosong = document.getElementById('alertPilihKosong');
+        var btnBukaModal = document.getElementById('btnBukaModalMassal');
+        var btnKonfirmasi = document.getElementById('btnKonfirmasiMassal');
+        var statusSelect = document.getElementById('statusKehadiranMassal');
+        var formMassal = document.getElementById('formKehadiranMassal');
+        var containerIds = document.getElementById('containerIdsMassal');
+        var modalMassalEl = document.getElementById('modalKehadiranMassal');
+
+        function getSelectedIds() {
+            return itemChecks.filter(function (cb) { return cb.checked; }).map(function (cb) { return cb.value; });
+        }
+
+        function syncSelectionUI() {
+            var selectedCount = getSelectedIds().length;
+            if (jumlahEl) jumlahEl.textContent = selectedCount;
+            if (selectedCount > 0 && alertKosong) alertKosong.classList.add('d-none');
+            if (checkSemua) {
+                checkSemua.checked = itemChecks.length > 0 && selectedCount === itemChecks.length;
+                checkSemua.indeterminate = selectedCount > 0 && selectedCount < itemChecks.length;
+            }
+        }
+
+        if (checkSemua) {
+            checkSemua.addEventListener('change', function () {
+                itemChecks.forEach(function (cb) { cb.checked = checkSemua.checked; });
+                syncSelectionUI();
+            });
+        }
+
+        itemChecks.forEach(function (cb) {
+            cb.addEventListener('change', syncSelectionUI);
+        });
+
+        if (btnBukaModal && modalMassalEl) {
+            btnBukaModal.addEventListener('click', function () {
+                var ids = getSelectedIds();
+                if (ids.length === 0) {
+                    if (alertKosong) alertKosong.classList.remove('d-none');
+                    return;
+                }
+                document.getElementById('modalMassalJumlah').textContent = ids.length;
+                document.getElementById('modalMassalStatus').textContent = statusSelect.value;
+                var bsModal = bootstrap.Modal.getOrCreateInstance(modalMassalEl);
+                bsModal.show();
+            });
+        }
+
+        if (btnKonfirmasi && formMassal && containerIds) {
+            btnKonfirmasi.addEventListener('click', function () {
+                var ids = getSelectedIds();
+                if (ids.length === 0) return;
+                containerIds.innerHTML = '';
+                ids.forEach(function (id) {
+                    var input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'pendaftar_ids[]';
+                    input.value = id;
+                    containerIds.appendChild(input);
+                });
+                formMassal.submit();
+            });
+        }
+
+        syncSelectionUI();
     });
 </script>
 @endpush
