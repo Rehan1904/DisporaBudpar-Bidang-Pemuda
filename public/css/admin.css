@@ -195,3 +195,119 @@ body {
     border-top-left-radius: 0.75rem !important;
     border-top-right-radius: 0.75rem !important;
 }
+
+/* ---------- LAPORAN & PRINT ---------- */
+.report-paper {
+    background: #ffffff;
+    border-radius: 0.75rem;
+    padding: 2rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    color: #111827;
+}
+
+.report-kop {
+    border-bottom: 3px double #111827;
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.report-kop-logo {
+    max-height: 72px;
+    width: auto;
+    object-fit: contain;
+}
+
+.report-table th,
+.report-table td {
+    vertical-align: middle;
+    font-size: 0.875rem;
+}
+
+.report-signature {
+    margin-top: 2.5rem;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+.report-signature-space {
+    height: 4.5rem;
+}
+
+.report-signature-line {
+    border-bottom: 1px solid #111827;
+    min-height: 1.5rem;
+}
+
+.report-print-only {
+    display: none;
+}
+
+@media (max-width: 576px) {
+    .report-paper {
+        padding: 1rem;
+    }
+
+    .report-kop-logo {
+        max-height: 56px;
+    }
+}
+
+@media print {
+    body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11pt;
+    }
+
+    .admin-sidebar,
+    .admin-topbar,
+    .admin-offcanvas,
+    .no-print,
+    .alert {
+        display: none !important;
+    }
+
+    .admin-main {
+        margin-left: 0 !important;
+        min-height: auto !important;
+    }
+
+    .admin-content {
+        padding: 0 !important;
+    }
+
+    .report-paper {
+        padding: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+    }
+
+    .report-print-only {
+        display: block !important;
+    }
+
+    .report-table thead {
+        display: table-header-group;
+    }
+
+    .report-table tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .report-table th,
+    .report-table td {
+        border-color: #333333 !important;
+        color: #000000 !important;
+        font-size: 9.5pt;
+    }
+
+    .report-signature {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    a[href]::after {
+        content: none !important;
+    }
+}
