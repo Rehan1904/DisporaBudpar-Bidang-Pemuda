@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Kegiatan;
 use App\Models\PendaftarKegiatan;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class PendaftaranController extends Controller
@@ -96,6 +97,39 @@ class PendaftaranController extends Controller
         ]);
 
         return back()->with('sukses', "Status kehadiran {$pendaftar->nama} diperbarui menjadi \"{$validated['status_kehadiran']}\".");
+    }
+
+    public function updateKehadiranMassal(Request $request)
+    {
+        $validated = $request->validate([
+            'pendaftar_ids'    => ['required', 'array', 'min:1'],
+            'pendaftar_ids.*'  => ['required', 'integer', 'distinct', 'exists:pendaftar_kegiatan,id'],
+            'status_kehadiran' => ['required', Rule::in([
+                PendaftarKegiatan::STATUS_HADIR,
+                PendaftarKegiatan::STATUS_TIDAK_HADIR,
+            ])],
+        ], [
+            'pendaftar_ids.required'   => 'Pilih minimal satu peserta terlebih dahulu.',
+            'pendaftar_ids.array'      => 'Format daftar peserta tidak valid.',
+            'pendaftar_ids.min'        => 'Pilih minimal satu peserta terlebih dahulu.',
+            'pendaftar_ids.*.integer'  => 'ID peserta tidak valid.',
+            'pendaftar_ids.*.distinct' => 'Terdapat ID peserta duplikat pada pilihan.',
+            'pendaftar_ids.*.exists'   => 'Salah satu peserta yang dipilih tidak ditemukan.',
+            'status_kehadiran.required' => 'Pilih status kehadiran tujuan.',
+            'status_kehadiran.in'       => 'Status kehadiran massal hanya mendukung Hadir atau Tidak Hadir.',
+        ]);
+
+        $ids = array_map('intval', $validated['pendaftar_ids']);
+        $status = $validated['status_kehadiran'];
+
+        $jumlahDiperbarui = DB::transaction(function () use ($ids, $status) {
+            return PendaftarKegiatan::whereIn('id', $ids)->update([
+                'status_kehadiran' => $status,
+                'updated_at'       => now(),
+            ]);
+        });
+
+        return back()->with('sukses', "Status kehadiran {$jumlahDiperbarui} peserta berhasil diperbarui menjadi \"{$status}\".");
     }
 
     public function destroy(PendaftarKegiatan $pendaftar)
