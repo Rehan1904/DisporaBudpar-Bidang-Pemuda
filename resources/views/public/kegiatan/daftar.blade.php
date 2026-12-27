@@ -2,10 +2,27 @@
 
 @section('title', 'Daftar ' . $kegiatan->nama . ' - Portal Pemuda Banjarbaru')
 
+@push('styles')
+<style>
+    @media print {
+        nav, footer, .no-print {
+            display: none !important;
+        }
+        body {
+            background: #fff !important;
+        }
+        .print-bukti {
+            box-shadow: none !important;
+            border: 1px solid #333 !important;
+        }
+    }
+</style>
+@endpush
+
 @section('content')
 
     {{-- BREADCRUMB --}}
-    <section class="bg-light">
+    <section class="bg-light no-print">
         <div class="container py-4">
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-0 small">
@@ -31,41 +48,79 @@
                     {{-- NOTIFIKASI BERHASIL --}}
                     @if (session('registrasi_berhasil'))
                         @php $reg = session('registrasi_berhasil'); @endphp
-                        <div class="alert alert-success border-0 shadow-sm mb-4" role="alert">
+                        <div class="alert alert-success border-0 shadow-sm mb-4 print-bukti" role="alert">
                             <div class="d-flex align-items-start gap-2">
-                                <i class="bi bi-check-circle-fill fs-4 mt-1"></i>
-                                <div>
+                                <i class="bi bi-check-circle-fill fs-4 mt-1 no-print"></i>
+                                <div class="w-100">
                                     <h5 class="fw-bold mb-1">Pendaftaran Berhasil Disimpan!</h5>
                                     <p class="small mb-2">Simpan kode registrasi berikut sebagai bukti pendaftaran Anda:</p>
-                                    <div class="bg-white border rounded px-3 py-2 d-inline-block mb-2">
-                                        <span class="small text-muted d-block">Kode Registrasi</span>
-                                        <span class="fs-5 fw-bold text-primary">{{ $reg['kode'] }}</span>
+                                    <div class="bg-white border rounded px-3 py-2 d-inline-flex align-items-center gap-3 mb-2">
+                                        <div>
+                                            <span class="small text-muted d-block">Kode Registrasi</span>
+                                            <span class="fs-5 fw-bold text-primary">{{ $reg['kode'] }}</span>
+                                        </div>
+                                        <button type="button" class="btn btn-outline-primary btn-sm no-print btn-salin-kode"
+                                                data-kode="{{ $reg['kode'] }}">
+                                            <i class="bi bi-clipboard me-1"></i> Salin Kode
+                                        </button>
                                     </div>
-                                    <ul class="list-unstyled small mb-0">
+                                    <ul class="list-unstyled small mb-2">
+                                        @if (!empty($reg['nama']))
+                                            <li><strong>Nama Peserta:</strong> {{ $reg['nama'] }}</li>
+                                        @endif
                                         <li><strong>Kegiatan:</strong> {{ $reg['kegiatan'] }}</li>
-                                        <li><strong>Kategori Pendaftaran:</strong> {{ $reg['tipe'] }}</li>
+                                        <li><strong>Kategori Pendaftaran:</strong> {{ $reg['tipe'] }}@if(!empty($reg['nama_tim'])) — {{ $reg['nama_tim'] }}@endif</li>
                                         <li><strong>Waktu Daftar:</strong> {{ $reg['waktu'] }}</li>
                                     </ul>
+
+                                    @if (!empty($reg['anggota_tim']) && count($reg['anggota_tim']) > 1)
+                                        <div class="bg-white border rounded p-2 mb-2 small">
+                                            <div class="fw-semibold mb-1">Kode Registrasi Anggota Tim ({{ $reg['nama_tim'] }}) yang Didaftarkan:</div>
+                                            <ul class="list-unstyled mb-0">
+                                                @foreach ($reg['anggota_tim'] as $ang)
+                                                    <li class="d-flex justify-content-between align-items-center py-1 border-top">
+                                                        <span>{{ $ang['nama'] }}</span>
+                                                        <span class="d-flex align-items-center gap-2">
+                                                            <strong class="text-primary">{{ $ang['kode'] }}</strong>
+                                                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 no-print btn-salin-kode"
+                                                                    data-kode="{{ $ang['kode'] }}">
+                                                                Salin
+                                                            </button>
+                                                        </span>
+                                                    </li>
+                                                @endforeach
+                                            </ul>
+                                        </div>
+                                    @endif
+
+                                    <div class="d-flex flex-wrap gap-2 mt-2 no-print">
+                                        <button type="button" class="btn btn-success btn-sm" onclick="window.print()">
+                                            <i class="bi bi-printer me-1"></i> Cetak / Simpan Bukti
+                                        </button>
+                                        <a href="{{ route('cek-pendaftaran.index') }}" class="btn btn-outline-success btn-sm">
+                                            <i class="bi bi-search me-1"></i> Cek Pendaftaran
+                                        </a>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     @endif
 
                     @if (session('error'))
-                        <div class="alert alert-danger" role="alert">
+                        <div class="alert alert-danger no-print" role="alert">
                             <i class="bi bi-exclamation-circle me-1"></i>{{ session('error') }}
                         </div>
                     @endif
 
                     @if ($errors->any())
-                        <div class="alert alert-danger" role="alert">
+                        <div class="alert alert-danger no-print" role="alert">
                             <i class="bi bi-exclamation-triangle me-1"></i>
                             <strong>Pendaftaran belum dapat disimpan.</strong> Periksa kembali isian yang ditandai.
                         </div>
                     @endif
 
                     @if ($kegiatan->is_pendaftaran_dibuka)
-                        <div class="card border-0 shadow-sm">
+                        <div class="card border-0 shadow-sm no-print">
                             <div class="card-body p-4">
                                 <div class="alert alert-light border small mb-4">
                                     <i class="bi bi-info-circle text-primary me-1"></i>
@@ -219,7 +274,7 @@
                 </div>
 
                 {{-- Kolom Kanan: Ringkasan Kegiatan --}}
-                <div class="col-lg-4">
+                <div class="col-lg-4 no-print">
                     <div class="card border-0 shadow-sm">
                         <img src="{{ $kegiatan->gambar_url }}" alt="{{ $kegiatan->nama }}"
                              class="card-img-top" style="height: 180px; object-fit: cover;">
@@ -270,3 +325,24 @@
     </section>
 
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.btn-salin-kode').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var kode = btn.getAttribute('data-kode');
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(kode).then(function () {
+                        var asli = btn.innerHTML;
+                        btn.innerHTML = '<i class="bi bi-check-lg me-1"></i>Tersalin';
+                        setTimeout(function () { btn.innerHTML = asli; }, 2000);
+                    });
+                } else {
+                    window.prompt('Salin kode registrasi:', kode);
+                }
+            });
+        });
+    });
+</script>
+@endpush

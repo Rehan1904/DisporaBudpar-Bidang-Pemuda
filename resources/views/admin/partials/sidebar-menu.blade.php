@@ -26,12 +26,14 @@
             <i class="bi bi-images"></i> <span>Dokumentasi</span>
         </a>
     </li>
+    @if (auth()->check() && auth()->user()->isAdmin())
         <li>
-        <a href="{{ route('admin.tentang.edit') }}"
-           class="admin-nav-link {{ request()->is('admin/tentang*') ? 'active' : '' }}">
-            <i class="bi bi-info-circle"></i> <span>Halaman Tentang</span>
-        </a>
-    </li>
+            <a href="{{ route('admin.tentang.edit') }}"
+               class="admin-nav-link {{ request()->is('admin/tentang*') ? 'active' : '' }}">
+                <i class="bi bi-info-circle"></i> <span>Halaman Tentang</span>
+            </a>
+        </li>
+    @endif
     <li>
         <a href="{{ route('admin.pendaftaran.index') }}"
            class="admin-nav-link {{ request()->is('admin/pendaftaran*') ? 'active' : '' }}">
@@ -79,6 +81,15 @@
     </li>
 
     <li class="admin-nav-label">Akun</li>
+
+    @if (auth()->check() && auth()->user()->isAdmin())
+        <li>
+            <a href="{{ route('admin.pengguna.index') }}"
+               class="admin-nav-link {{ request()->is('admin/pengguna*') ? 'active' : '' }}">
+                <i class="bi bi-people-fill"></i> <span>Kelola Pengguna</span>
+            </a>
+        </li>
+    @endif
 
     <li>
         <a href="{{ route('admin.profil.edit') }}"

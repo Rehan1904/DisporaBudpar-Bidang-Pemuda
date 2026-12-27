@@ -13,6 +13,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         // Redirect tamu (belum login) yang akses halaman auth ke /admin/login
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
+
+        $middleware->alias([
+            'admin.utama' => \App\Http\Middleware\EnsureAdminRole::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

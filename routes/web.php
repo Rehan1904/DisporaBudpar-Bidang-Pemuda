@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\AnggotaController;
+use App\Http\Controllers\CekPendaftaranController;
 use App\Http\Controllers\KegiatanController;
 use App\Http\Controllers\DokumentasiController;
 use App\Http\Controllers\PendaftaranController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\PendaftaranController as AdminPendaftaranController;
 use App\Http\Controllers\Admin\ProfilController;
 use App\Http\Controllers\Admin\TentangController as AdminTentangController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 
 /*
 |--------------------------------------------------------------------------
@@ -33,6 +35,9 @@ Route::post('/kegiatan/{id}/daftar', [KegiatanController::class, 'storeDaftar'])
 
 Route::get('/pendaftaran', [PendaftaranController::class, 'index'])->name('pendaftaran.index');
 Route::get('/pendaftaran/{id}', [PendaftaranController::class, 'show'])->name('pendaftaran.show');
+
+Route::get('/cek-pendaftaran', [CekPendaftaranController::class, 'index'])->name('cek-pendaftaran.index');
+Route::post('/cek-pendaftaran', [CekPendaftaranController::class, 'cari'])->middleware('throttle:10,1')->name('cek-pendaftaran.cari');
 
 Route::get('/dokumentasi', [DokumentasiController::class, 'index'])->name('dokumentasi.index');
 
@@ -52,8 +57,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('auth')->group(function () {
         Route::get('/', fn () => redirect()->route('admin.dashboard'));
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-        Route::get('/tentang', [AdminTentangController::class, 'edit'])->name('tentang.edit');
-        Route::put('/tentang', [AdminTentangController::class, 'update'])->name('tentang.update');
+
+        Route::middleware('admin.utama')->group(function () {
+            Route::get('/tentang', [AdminTentangController::class, 'edit'])->name('tentang.edit');
+            Route::put('/tentang', [AdminTentangController::class, 'update'])->name('tentang.update');
+
+            Route::resource('pengguna', AdminUserController::class)
+                ->except(['show'])
+                ->parameters(['pengguna' => 'pengguna']);
+        });
 
         Route::resource('anggota', AdminAnggotaController::class)
             ->except(['show'])

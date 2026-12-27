@@ -46,6 +46,31 @@ class PendaftarKegiatan extends Model
         return 'REG-' . str_pad((string) $this->id, 4, '0', STR_PAD_LEFT);
     }
 
+    /**
+     * Normalisasi nomor HP agar konsisten saat simpan & cek pendaftaran (+62 -> 08).
+     */
+    public static function normalisasiNoHp(string $raw): string
+    {
+        $digits = (string) preg_replace('/[^0-9]/', '', $raw);
+        if (str_starts_with($digits, '62') && strlen($digits) >= 10) {
+            $digits = '0' . substr($digits, 2);
+        }
+        return $digits;
+    }
+
+    /**
+     * Ekstrak ID numerik dari format kode registrasi (REG-0001 / REG-1).
+     */
+    public static function parseIdDariKode(string $kode): ?int
+    {
+        $clean = strtoupper(trim($kode));
+        if (!preg_match('/^REG-?(\d+)$/', $clean, $matches)) {
+            return null;
+        }
+        $id = (int) ltrim($matches[1], '0');
+        return $id > 0 ? $id : null;
+    }
+
     public function scopeHadir($query)
     {
         return $query->where('status_kehadiran', self::STATUS_HADIR);

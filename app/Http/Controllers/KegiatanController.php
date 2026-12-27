@@ -65,10 +65,7 @@ class KegiatanController extends Controller
         // Normalisasi input sebelum validasi agar pencegahan duplikasi akurat
         $namaClean = trim((string) preg_replace('/\s+/', ' ', (string) $request->input('nama', '')));
         $emailClean = mb_strtolower(trim((string) $request->input('email', '')));
-        $hpDigits = (string) preg_replace('/[^0-9]/', '', (string) $request->input('no_hp', ''));
-        if (str_starts_with($hpDigits, '62') && strlen($hpDigits) >= 10) {
-            $hpDigits = '0' . substr($hpDigits, 2);
-        }
+        $hpDigits = PendaftarKegiatan::normalisasiNoHp((string) $request->input('no_hp', ''));
         $namaTimClean = trim((string) preg_replace('/\s+/', ' ', (string) $request->input('nama_tim', '')));
         $instansiClean = trim((string) $request->input('asal_instansi', ''));
         $catatanClean = trim((string) $request->input('catatan', ''));
@@ -137,13 +134,28 @@ class KegiatanController extends Controller
             throw $e;
         }
 
+        $anggotaTimSesi = [];
+        if (filled($pendaftar->nama_tim)) {
+            $sesiKey = 'registrasi_tim_' . $kegiatan->id . '_' . md5(mb_strtolower($pendaftar->nama_tim));
+            $anggotaTimSesi = (array) $request->session()->get($sesiKey, []);
+            $anggotaTimSesi[] = [
+                'kode'  => $pendaftar->kode_registrasi,
+                'nama'  => $pendaftar->nama,
+                'waktu' => $pendaftar->created_at?->translatedFormat('d F Y, H:i') . ' WITA',
+            ];
+            $request->session()->put($sesiKey, $anggotaTimSesi);
+        }
+
         return redirect()
             ->route('kegiatan.daftar', $kegiatan->id)
             ->with('registrasi_berhasil', [
-                'kode'     => $pendaftar->kode_registrasi,
-                'kegiatan' => $kegiatan->nama,
-                'tipe'     => filled($pendaftar->nama_tim) ? 'Beregu' : 'Individu',
-                'waktu'    => $pendaftar->created_at?->translatedFormat('d F Y, H:i') . ' WITA',
+                'kode'         => $pendaftar->kode_registrasi,
+                'nama'         => $pendaftar->nama,
+                'kegiatan'     => $kegiatan->nama,
+                'tipe'         => filled($pendaftar->nama_tim) ? 'Beregu' : 'Individu',
+                'nama_tim'     => $pendaftar->nama_tim,
+                'waktu'        => $pendaftar->created_at?->translatedFormat('d F Y, H:i') . ' WITA',
+                'anggota_tim'  => $anggotaTimSesi,
             ]);
     }
 }

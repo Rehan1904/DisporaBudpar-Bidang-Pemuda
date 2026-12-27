@@ -29,6 +29,7 @@
                     <li class="mb-1"><a href="{{ route('anggota.index') }}" class="text-white-50 text-decoration-none">Daftar Anggota</a></li>
                     <li class="mb-1"><a href="{{ route('kegiatan.index') }}" class="text-white-50 text-decoration-none">Kegiatan</a></li>
                     <li class="mb-1"><a href="{{ route('pendaftaran.index') }}" class="text-white-50 text-decoration-none">Pendaftaran</a></li>
+                    <li class="mb-1"><a href="{{ route('cek-pendaftaran.index') }}" class="text-white-50 text-decoration-none">Cek Pendaftaran</a></li>
                     <li class="mb-1"><a href="{{ route('dokumentasi.index') }}" class="text-white-50 text-decoration-none">Dokumentasi</a></li>
                     <li class="mb-1"><a href="{{ route('tentang.index') }}" class="text-white-50 text-decoration-none">Tentang</a></li>
                 </ul>
