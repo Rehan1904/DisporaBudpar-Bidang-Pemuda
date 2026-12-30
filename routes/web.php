@@ -92,6 +92,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('/anggota', [LaporanController::class, 'anggota'])->name('anggota');
             Route::get('/kegiatan', [LaporanController::class, 'kegiatan'])->name('kegiatan');
             Route::get('/pendaftar', [LaporanController::class, 'pendaftar'])->name('pendaftar');
+            Route::get('/kehadiran', [LaporanController::class, 'kehadiran'])->name('kehadiran');
+            Route::get('/partisipasi', [LaporanController::class, 'partisipasi'])->name('partisipasi');
             Route::get('/dokumentasi', [LaporanController::class, 'dokumentasi'])->name('dokumentasi');
             Route::get('/tahunan', [LaporanController::class, 'tahunan'])->name('tahunan');
         });

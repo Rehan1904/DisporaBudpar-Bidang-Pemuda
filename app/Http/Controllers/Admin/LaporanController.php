@@ -30,7 +30,7 @@ class LaporanController extends Controller
             [
                 'nomor'     => 2,
                 'judul'     => 'Laporan Kegiatan & Perbandingan Pendaftar',
-                'deskripsi' => 'Rekap jumlah kegiatan, daftar berdasarkan tahun dan periode tanggal, jumlah pendaftar, jumlah hadir, serta proporsi pendaftar antar kegiatan.',
+                'deskripsi' => 'Rekap kegiatan, pendaftar, hadir, tidak hadir, belum dicatat, jumlah tim, dokumentasi, dan proporsi pendaftar antar kegiatan.',
                 'icon'      => 'bi-calendar-event',
                 'warna'     => 'info',
                 'route'     => route('admin.laporan.kegiatan'),
@@ -38,21 +38,37 @@ class LaporanController extends Controller
             [
                 'nomor'     => 3,
                 'judul'     => 'Laporan Daftar Pendaftar per Kegiatan',
-                'deskripsi' => 'Rekap identitas pendaftar internal (individu maupun beregu), kontak, waktu daftar, dan status kehadiran per kegiatan.',
+                'deskripsi' => 'Rekap identitas pendaftar (individu/beregu), asal instansi, waktu daftar, dan status kehadiran dengan filter lengkap.',
                 'icon'      => 'bi-person-lines-fill',
                 'warna'     => 'primary',
                 'route'     => route('admin.laporan.pendaftar'),
             ],
             [
                 'nomor'     => 4,
+                'judul'     => 'Laporan Daftar Hadir (Cetak Manual)',
+                'deskripsi' => 'Dokumen daftar hadir siap cetak per kegiatan dengan kolom tanda tangan fisik serta rekap status kehadiran admin.',
+                'icon'      => 'bi-card-checklist',
+                'warna'     => 'dark',
+                'route'     => route('admin.laporan.kehadiran'),
+            ],
+            [
+                'nomor'     => 5,
+                'judul'     => 'Laporan Partisipasi',
+                'deskripsi' => 'Analisis proporsi pendaftar antar kegiatan, individu vs beregu, asal instansi, perbandingan hadir, dan tren pendaftaran.',
+                'icon'      => 'bi-bar-chart-line',
+                'warna'     => 'warning',
+                'route'     => route('admin.laporan.partisipasi'),
+            ],
+            [
+                'nomor'     => 6,
                 'judul'     => 'Laporan Dokumentasi per Kegiatan',
-                'deskripsi' => 'Rekap jumlah dokumentasi foto berdasarkan tahun dan kegiatan terkait (ID kegiatan), galeri umum, serta kegiatan tanpa dokumentasi.',
+                'deskripsi' => 'Rekap dokumentasi foto berdasarkan tahun dan ID kegiatan terkait, galeri umum, serta kegiatan tanpa dokumentasi.',
                 'icon'      => 'bi-images',
                 'warna'     => 'success',
                 'route'     => route('admin.laporan.dokumentasi'),
             ],
             [
-                'nomor'     => 5,
+                'nomor'     => 7,
                 'judul'     => 'Laporan Rekapitulasi Tahunan',
                 'deskripsi' => 'Ringkasan lintas entitas per tahun terpilih dengan pemisahan jelas antara kondisi terkini dan data historis.',
                 'icon'      => 'bi-file-earmark-bar-graph',
@@ -176,7 +192,9 @@ class LaporanController extends Controller
             'dokumentasi',
             'pendaftar',
             'pendaftar as jumlah_hadir' => fn ($q) => $q->where('status_kehadiran', PendaftarKegiatan::STATUS_HADIR),
-        ]);
+            'pendaftar as jumlah_tidak_hadir' => fn ($q) => $q->where('status_kehadiran', PendaftarKegiatan::STATUS_TIDAK_HADIR),
+            'pendaftar as jumlah_belum_dicatat' => fn ($q) => $q->where('status_kehadiran', PendaftarKegiatan::STATUS_BELUM_DICATAT),
+        ])->with(['pendaftar:id,kegiatan_id,nama_tim,kode_kelompok']);
 
         // Seluruh filter diterapkan sebagai kondisi AND
         if ($tahun !== null) {
@@ -201,10 +219,12 @@ class LaporanController extends Controller
 
         $kegiatan = $query->orderBy('tanggal')->orderBy('id')->get();
 
-        $totalKegiatan    = $kegiatan->count();
-        $totalPendaftar   = (int) $kegiatan->sum('pendaftar_count');
-        $totalHadir       = (int) $kegiatan->sum('jumlah_hadir');
-        $totalDokumentasi = (int) $kegiatan->sum('dokumentasi_count');
+        $totalKegiatan     = $kegiatan->count();
+        $totalPendaftar    = (int) $kegiatan->sum('pendaftar_count');
+        $totalHadir        = (int) $kegiatan->sum('jumlah_hadir');
+        $totalTidakHadir   = (int) $kegiatan->sum('jumlah_tidak_hadir');
+        $totalBelumDicatat = (int) $kegiatan->sum('jumlah_belum_dicatat');
+        $totalDokumentasi  = (int) $kegiatan->sum('dokumentasi_count');
 
         $barisPesertaLama = $kegiatan->whereNotNull('peserta');
         $totalPesertaLama = (int) $barisPesertaLama->sum('peserta');
@@ -214,7 +234,9 @@ class LaporanController extends Controller
             $k->proporsi_pendaftar = $totalPendaftar > 0
                 ? round(($k->pendaftar_count / $totalPendaftar) * 100, 1)
                 : 0;
+            $k->jumlah_tim = $this->hitungJumlahTim($k->pendaftar);
         });
+        $totalTim = (int) $kegiatan->sum('jumlah_tim');
 
         $rekapTahun = $kegiatan
             ->groupBy(fn ($k) => $k->tanggal->year)
@@ -271,6 +293,9 @@ class LaporanController extends Controller
             'totalKegiatan',
             'totalPendaftar',
             'totalHadir',
+            'totalTidakHadir',
+            'totalBelumDicatat',
+            'totalTim',
             'totalDokumentasi',
             'totalPesertaLama',
             'rataPesertaLama',
@@ -291,11 +316,19 @@ class LaporanController extends Controller
 
         $tanggalDari   = $this->parseDateOrNull($request->query('tanggal_dari'));
         $tanggalSampai = $this->parseDateOrNull($request->query('tanggal_sampai'));
+        $instansiRaw   = trim((string) $request->query('asal_instansi', ''));
+        $asalInstansi  = $instansiRaw !== '' ? $instansiRaw : null;
         $search        = trim((string) $request->query('q', ''));
 
         $daftarKegiatan = Kegiatan::withCount('pendaftar')
             ->orderByDesc('tanggal')
             ->get(['id', 'nama', 'tanggal']);
+
+        $daftarInstansi = PendaftarKegiatan::whereNotNull('asal_instansi')
+            ->where('asal_instansi', '!=', '')
+            ->distinct()
+            ->orderBy('asal_instansi')
+            ->pluck('asal_instansi');
 
         $query = PendaftarKegiatan::with('kegiatan');
 
@@ -310,6 +343,9 @@ class LaporanController extends Controller
         }
         if ($tanggalSampai !== null) {
             $query->whereDate('created_at', '<=', $tanggalSampai);
+        }
+        if ($asalInstansi !== null) {
+            $query->where('asal_instansi', $asalInstansi);
         }
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
@@ -350,6 +386,9 @@ class LaporanController extends Controller
         if ($tanggalSampai !== null) {
             $bagianFilter[] = 'Daftar Sampai: ' . Carbon::parse($tanggalSampai)->translatedFormat('d M Y');
         }
+        if ($asalInstansi !== null) {
+            $bagianFilter[] = 'Instansi: ' . $asalInstansi;
+        }
         if ($search !== '') {
             $bagianFilter[] = 'Cari: "' . $search . '"';
         }
@@ -361,11 +400,13 @@ class LaporanController extends Controller
             'kop',
             'pendaftar',
             'daftarKegiatan',
+            'daftarInstansi',
             'kegiatanId',
             'kegiatanTerpilih',
             'statusKehadiran',
             'tanggalDari',
             'tanggalSampai',
+            'asalInstansi',
             'search',
             'totalPendaftar',
             'jumlahHadir',
@@ -373,6 +414,134 @@ class LaporanController extends Controller
             'belumDicatat',
             'jumlahBeregu',
             'jumlahIndividu',
+            'filterAktif'
+        ));
+    }
+
+    /**
+     * Laporan Daftar Hadir Siap Cetak per Kegiatan (tanda tangan manual/fisik).
+     */
+    public function kehadiran(Request $request)
+    {
+        $kegiatanIdRaw = trim((string) $request->query('kegiatan_id', ''));
+        $kegiatanId    = ($kegiatanIdRaw !== '' && ctype_digit($kegiatanIdRaw)) ? (int) $kegiatanIdRaw : null;
+
+        $daftarKegiatan = Kegiatan::withCount('pendaftar')
+            ->orderByDesc('tanggal')
+            ->get(['id', 'nama', 'tanggal', 'lokasi', 'penyelenggara']);
+
+        $kegiatanTerpilih = $kegiatanId !== null
+            ? $daftarKegiatan->firstWhere('id', $kegiatanId)
+            : $daftarKegiatan->firstWhere('pendaftar_count', '>', 0);
+
+        $peserta = $kegiatanTerpilih
+            ? PendaftarKegiatan::where('kegiatan_id', $kegiatanTerpilih->id)
+                ->orderBy('nama_tim')
+                ->orderBy('nama')
+                ->get()
+            : collect();
+
+        $ringkasan = [
+            'total'         => $peserta->count(),
+            'hadir'         => $peserta->where('status_kehadiran', PendaftarKegiatan::STATUS_HADIR)->count(),
+            'tidak_hadir'   => $peserta->where('status_kehadiran', PendaftarKegiatan::STATUS_TIDAK_HADIR)->count(),
+            'belum_dicatat' => $peserta->where('status_kehadiran', PendaftarKegiatan::STATUS_BELUM_DICATAT)->count(),
+        ];
+
+        $filterAktif = $kegiatanTerpilih
+            ? 'Kegiatan: ' . $kegiatanTerpilih->nama
+            : 'Belum ada kegiatan dipilih';
+
+        $kop = $this->dataKop();
+
+        return view('admin.laporan.kehadiran', compact(
+            'kop',
+            'daftarKegiatan',
+            'kegiatanTerpilih',
+            'peserta',
+            'ringkasan',
+            'filterAktif'
+        ));
+    }
+
+    /**
+     * Laporan Partisipasi (proporsi pendaftar antar kegiatan, individu/beregu, instansi, tren).
+     */
+    public function partisipasi(Request $request)
+    {
+        $daftarTahun = Kegiatan::selectRaw('DISTINCT YEAR(tanggal) as thn')
+            ->orderByDesc('thn')
+            ->pluck('thn');
+
+        $tahunRaw = trim((string) $request->query('tahun', ''));
+        $tahun = ($tahunRaw !== '' && ctype_digit($tahunRaw)) ? (int) $tahunRaw : null;
+
+        $kegQuery = Kegiatan::withCount([
+            'pendaftar',
+            'pendaftar as jumlah_hadir' => fn ($q) => $q->where('status_kehadiran', PendaftarKegiatan::STATUS_HADIR),
+            'pendaftar as jumlah_tidak_hadir' => fn ($q) => $q->where('status_kehadiran', PendaftarKegiatan::STATUS_TIDAK_HADIR),
+            'pendaftar as jumlah_belum_dicatat' => fn ($q) => $q->where('status_kehadiran', PendaftarKegiatan::STATUS_BELUM_DICATAT),
+        ]);
+        if ($tahun !== null) {
+            $kegQuery->whereYear('tanggal', $tahun);
+        }
+
+        $perKegiatan = $kegQuery->orderByDesc('pendaftar_count')->orderByDesc('tanggal')->get();
+        $kegiatanIds = $perKegiatan->pluck('id');
+
+        $semuaPendaftar = $kegiatanIds->isNotEmpty()
+            ? PendaftarKegiatan::whereIn('kegiatan_id', $kegiatanIds)->get()
+            : collect();
+
+        $totalPendaftar    = $semuaPendaftar->count();
+        $totalHadir        = $semuaPendaftar->where('status_kehadiran', PendaftarKegiatan::STATUS_HADIR)->count();
+        $totalTidakHadir   = $semuaPendaftar->where('status_kehadiran', PendaftarKegiatan::STATUS_TIDAK_HADIR)->count();
+        $totalBelumDicatat = $semuaPendaftar->where('status_kehadiran', PendaftarKegiatan::STATUS_BELUM_DICATAT)->count();
+        $jumlahBeregu      = $semuaPendaftar->filter(fn ($p) => filled($p->nama_tim))->count();
+        $jumlahIndividu    = $totalPendaftar - $jumlahBeregu;
+
+        $perKegiatan->each(function ($k) use ($totalPendaftar) {
+            $k->proporsi_pendaftar = $totalPendaftar > 0
+                ? round(($k->pendaftar_count / $totalPendaftar) * 100, 1)
+                : 0;
+            $k->rasio_hadir = $k->pendaftar_count > 0
+                ? round(($k->jumlah_hadir / $k->pendaftar_count) * 100, 1)
+                : 0;
+        });
+
+        $rekapInstansi = $semuaPendaftar
+            ->groupBy(fn ($p) => filled($p->asal_instansi) ? $p->asal_instansi : 'Tidak Diisi')
+            ->map(fn ($items, $instansi) => ['instansi' => $instansi, 'total' => $items->count()])
+            ->sortByDesc('total')
+            ->values();
+
+        $trenBulanan = $semuaPendaftar
+            ->filter(fn ($p) => $p->created_at !== null)
+            ->groupBy(fn ($p) => $p->created_at->format('Y-m'))
+            ->sortKeys()
+            ->map(fn ($items, $ym) => [
+                'periode' => $ym,
+                'label'   => Carbon::createFromFormat('Y-m', $ym)->translatedFormat('F Y'),
+                'total'   => $items->count(),
+            ])
+            ->values();
+
+        $filterAktif = $tahun !== null ? 'Tahun Kegiatan: ' . $tahun : 'Semua Tahun';
+        $kop = $this->dataKop();
+
+        return view('admin.laporan.partisipasi', compact(
+            'kop',
+            'daftarTahun',
+            'tahun',
+            'perKegiatan',
+            'totalPendaftar',
+            'totalHadir',
+            'totalTidakHadir',
+            'totalBelumDicatat',
+            'jumlahIndividu',
+            'jumlahBeregu',
+            'rekapInstansi',
+            'trenBulanan',
             'filterAktif'
         ));
     }
@@ -534,15 +703,29 @@ class LaporanController extends Controller
             'dokumentasi',
             'pendaftar',
             'pendaftar as jumlah_hadir' => fn ($q) => $q->where('status_kehadiran', PendaftarKegiatan::STATUS_HADIR),
+            'pendaftar as jumlah_tidak_hadir' => fn ($q) => $q->where('status_kehadiran', PendaftarKegiatan::STATUS_TIDAK_HADIR),
         ])
             ->whereYear('tanggal', $tahun)
             ->orderBy('tanggal')
             ->get();
 
+        $pendaftarTahun = $kegiatanTahun->isNotEmpty()
+            ? PendaftarKegiatan::whereIn('kegiatan_id', $kegiatanTahun->pluck('id'))->get()
+            : collect();
+
         $totalKegiatanTahun    = $kegiatanTahun->count();
         $totalPendaftarTahun   = (int) $kegiatanTahun->sum('pendaftar_count');
         $totalHadirTahun       = (int) $kegiatanTahun->sum('jumlah_hadir');
+        $totalTidakHadirTahun  = (int) $kegiatanTahun->sum('jumlah_tidak_hadir');
         $totalPesertaLamaTahun = (int) $kegiatanTahun->whereNotNull('peserta')->sum('peserta');
+        $jumlahBereguTahun     = $pendaftarTahun->filter(fn ($p) => filled($p->nama_tim))->count();
+        $jumlahIndividuTahun   = $totalPendaftarTahun - $jumlahBereguTahun;
+
+        $instansiTahun = $pendaftarTahun
+            ->groupBy(fn ($p) => filled($p->asal_instansi) ? $p->asal_instansi : 'Tidak Diisi')
+            ->map(fn ($items, $instansi) => ['instansi' => $instansi, 'total' => $items->count()])
+            ->sortByDesc('total')
+            ->values();
 
         $kegiatanTahun->each(function ($k) use ($totalPendaftarTahun) {
             $k->proporsi_pendaftar = $totalPendaftarTahun > 0
@@ -575,12 +758,34 @@ class LaporanController extends Controller
             'totalKegiatanTahun',
             'totalPendaftarTahun',
             'totalHadirTahun',
+            'totalTidakHadirTahun',
             'totalPesertaLamaTahun',
+            'jumlahIndividuTahun',
+            'jumlahBereguTahun',
+            'instansiTahun',
             'dokTahunTotal',
             'dokTahunTerkait',
             'dokTahunUmum',
             'filterAktif'
         ));
+    }
+
+    /**
+     * Hitung jumlah tim secara valid: prioritaskan kode_kelompok unik, fallback ke LOWER(nama_tim).
+     */
+    protected function hitungJumlahTim($pendaftarCollection): int
+    {
+        $keys = [];
+        foreach ($pendaftarCollection as $p) {
+            if (!filled($p->nama_tim) && !filled($p->kode_kelompok)) {
+                continue;
+            }
+            $key = filled($p->kode_kelompok)
+                ? 'grp:' . $p->kode_kelompok
+                : 'name:' . mb_strtolower(trim((string) $p->nama_tim));
+            $keys[$key] = true;
+        }
+        return count($keys);
     }
 
     /**

@@ -108,40 +108,40 @@
 
         {{-- RINGKASAN STATISTIK --}}
         <div class="row g-2 mb-4">
-            <div class="col-6 col-md-2">
+            <div class="col-4 col-md-2">
                 <div class="border rounded p-2 text-center h-100">
                     <div class="small text-muted">Total Kegiatan</div>
                     <div class="h5 fw-bold mb-0">{{ $totalKegiatan }}</div>
                 </div>
             </div>
-            <div class="col-6 col-md-2">
+            <div class="col-4 col-md-2">
                 <div class="border rounded p-2 text-center h-100">
-                    <div class="small text-muted">Jumlah Pendaftar</div>
+                    <div class="small text-muted">Pendaftar</div>
                     <div class="h5 fw-bold text-primary mb-0">{{ $totalPendaftar }}</div>
                 </div>
             </div>
-            <div class="col-6 col-md-2">
+            <div class="col-4 col-md-2">
                 <div class="border rounded p-2 text-center h-100">
-                    <div class="small text-muted">Jumlah Hadir</div>
+                    <div class="small text-muted">Hadir</div>
                     <div class="h5 fw-bold text-success mb-0">{{ $totalHadir }}</div>
                 </div>
             </div>
-            <div class="col-6 col-md-2">
+            <div class="col-4 col-md-2">
                 <div class="border rounded p-2 text-center h-100">
-                    <div class="small text-muted">Total Dokumentasi</div>
-                    <div class="h5 fw-bold mb-0">{{ $totalDokumentasi }}</div>
+                    <div class="small text-muted">Tidak Hadir</div>
+                    <div class="h5 fw-bold text-danger mb-0">{{ $totalTidakHadir }}</div>
                 </div>
             </div>
-            <div class="col-6 col-md-2">
+            <div class="col-4 col-md-2">
                 <div class="border rounded p-2 text-center h-100">
-                    <div class="small text-muted">Peserta Lama (Manual)</div>
-                    <div class="h5 fw-bold text-secondary mb-0">{{ $totalPesertaLama }}</div>
+                    <div class="small text-muted">Belum Dicatat</div>
+                    <div class="h5 fw-bold text-secondary mb-0">{{ $totalBelumDicatat }}</div>
                 </div>
             </div>
-            <div class="col-6 col-md-2">
+            <div class="col-4 col-md-2">
                 <div class="border rounded p-2 text-center h-100">
-                    <div class="small text-muted">Rata-rata Lama (Manual)</div>
-                    <div class="h5 fw-bold text-secondary mb-0">{{ $rataPesertaLama }}</div>
+                    <div class="small text-muted">Total Tim</div>
+                    <div class="h5 fw-bold mb-0">{{ $totalTim }}</div>
                 </div>
             </div>
         </div>
@@ -192,11 +192,14 @@
                         <th style="width: 110px;">Tanggal</th>
                         <th>Lokasi / Penyelenggara</th>
                         <th style="width: 95px;" class="text-center">Status Daftar</th>
-                        <th style="width: 85px;" class="text-center">Jumlah Pendaftar</th>
-                        <th style="width: 75px;" class="text-center">Jumlah Hadir</th>
-                        <th style="width: 100px;" class="text-center">Proporsi Pendaftar</th>
-                        <th style="width: 70px;" class="text-center">Dok.</th>
-                        <th style="width: 90px;" class="text-center">Peserta Lama (Manual)</th>
+                        <th style="width: 75px;" class="text-center">Pendaftar</th>
+                        <th style="width: 60px;" class="text-center">Hadir</th>
+                        <th style="width: 70px;" class="text-center">Tidak Hadir</th>
+                        <th style="width: 75px;" class="text-center">Belum Dicatat</th>
+                        <th style="width: 55px;" class="text-center">Tim</th>
+                        <th style="width: 80px;" class="text-center">Proporsi</th>
+                        <th style="width: 55px;" class="text-center">Dok.</th>
+                        <th style="width: 80px;" class="text-center">Peserta Lama</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -222,13 +225,16 @@
                             </td>
                             <td class="text-center fw-semibold">{{ $k->pendaftar_count }}</td>
                             <td class="text-center">{{ $k->jumlah_hadir }}</td>
+                            <td class="text-center">{{ $k->jumlah_tidak_hadir }}</td>
+                            <td class="text-center">{{ $k->jumlah_belum_dicatat }}</td>
+                            <td class="text-center">{{ $k->jumlah_tim }}</td>
                             <td class="text-center">{{ number_format($k->proporsi_pendaftar, 1) }}%</td>
                             <td class="text-center">{{ $k->dokumentasi_count }}</td>
                             <td class="text-center">{{ $k->peserta ?? '-' }}</td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="10" class="text-center text-muted py-3">
+                            <td colspan="13" class="text-center text-muted py-3">
                                 Tidak ada data kegiatan untuk filter yang dipilih.
                             </td>
                         </tr>
@@ -240,6 +246,9 @@
                             <td colspan="5" class="text-end">Total</td>
                             <td class="text-center">{{ $totalPendaftar }}</td>
                             <td class="text-center">{{ $totalHadir }}</td>
+                            <td class="text-center">{{ $totalTidakHadir }}</td>
+                            <td class="text-center">{{ $totalBelumDicatat }}</td>
+                            <td class="text-center">{{ $totalTim }}</td>
                             <td class="text-center">{{ $totalPendaftar > 0 ? '100.0%' : '0.0%' }}</td>
                             <td class="text-center">{{ $totalDokumentasi }}</td>
                             <td class="text-center">{{ $totalPesertaLama }}</td>

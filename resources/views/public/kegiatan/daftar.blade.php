@@ -21,6 +21,20 @@
 
 @section('content')
 
+    @php
+        $tipeAktif = old('tipe_pendaftaran', 'individu');
+        $oldAnggota = old('anggota', [
+            ['nama' => '', 'no_hp' => '', 'asal_instansi' => ''],
+            ['nama' => '', 'no_hp' => '', 'asal_instansi' => ''],
+        ]);
+        if (!is_array($oldAnggota) || count($oldAnggota) < 2) {
+            $oldAnggota = [
+                ['nama' => '', 'no_hp' => '', 'asal_instansi' => ''],
+                ['nama' => '', 'no_hp' => '', 'asal_instansi' => ''],
+            ];
+        }
+    @endphp
+
     {{-- BREADCRUMB --}}
     <section class="bg-light no-print">
         <div class="container py-4">
@@ -54,28 +68,39 @@
                                 <div class="w-100">
                                     <h5 class="fw-bold mb-1">Pendaftaran Berhasil Disimpan!</h5>
                                     <p class="small mb-2">Simpan kode registrasi berikut sebagai bukti pendaftaran Anda:</p>
-                                    <div class="bg-white border rounded px-3 py-2 d-inline-flex align-items-center gap-3 mb-2">
-                                        <div>
-                                            <span class="small text-muted d-block">Kode Registrasi</span>
-                                            <span class="fs-5 fw-bold text-primary">{{ $reg['kode'] }}</span>
+
+                                    @if (empty($reg['anggota_tim']) || count($reg['anggota_tim']) <= 1)
+                                        <div class="bg-white border rounded px-3 py-2 d-inline-flex align-items-center gap-3 mb-2">
+                                            <div>
+                                                <span class="small text-muted d-block">Kode Registrasi</span>
+                                                <span class="fs-5 fw-bold text-primary">{{ $reg['kode'] }}</span>
+                                            </div>
+                                            <button type="button" class="btn btn-outline-primary btn-sm no-print btn-salin-kode"
+                                                    data-kode="{{ $reg['kode'] }}">
+                                                <i class="bi bi-clipboard me-1"></i> Salin Kode
+                                            </button>
                                         </div>
-                                        <button type="button" class="btn btn-outline-primary btn-sm no-print btn-salin-kode"
-                                                data-kode="{{ $reg['kode'] }}">
-                                            <i class="bi bi-clipboard me-1"></i> Salin Kode
-                                        </button>
-                                    </div>
+                                    @elseif (!empty($reg['kode_kelompok']))
+                                        <div class="bg-white border rounded px-3 py-2 d-inline-flex align-items-center gap-3 mb-2">
+                                            <div>
+                                                <span class="small text-muted d-block">Kode Kelompok Tim</span>
+                                                <span class="fs-6 fw-bold text-primary">{{ $reg['kode_kelompok'] }}</span>
+                                            </div>
+                                        </div>
+                                    @endif
+
                                     <ul class="list-unstyled small mb-2">
                                         @if (!empty($reg['nama']))
                                             <li><strong>Nama Peserta:</strong> {{ $reg['nama'] }}</li>
                                         @endif
                                         <li><strong>Kegiatan:</strong> {{ $reg['kegiatan'] }}</li>
-                                        <li><strong>Kategori Pendaftaran:</strong> {{ $reg['tipe'] }}@if(!empty($reg['nama_tim'])) — {{ $reg['nama_tim'] }}@endif</li>
+                                        <li><strong>Tipe Pendaftaran:</strong> {{ $reg['tipe'] }}@if(!empty($reg['nama_tim'])) — {{ $reg['nama_tim'] }}@endif</li>
                                         <li><strong>Waktu Daftar:</strong> {{ $reg['waktu'] }}</li>
                                     </ul>
 
                                     @if (!empty($reg['anggota_tim']) && count($reg['anggota_tim']) > 1)
                                         <div class="bg-white border rounded p-2 mb-2 small">
-                                            <div class="fw-semibold mb-1">Kode Registrasi Anggota Tim ({{ $reg['nama_tim'] }}) yang Didaftarkan:</div>
+                                            <div class="fw-semibold mb-1">Kode Registrasi Seluruh Anggota Tim ({{ $reg['nama_tim'] }}):</div>
                                             <ul class="list-unstyled mb-0">
                                                 @foreach ($reg['anggota_tim'] as $ang)
                                                     <li class="d-flex justify-content-between align-items-center py-1 border-top">
@@ -115,105 +140,177 @@
                     @if ($errors->any())
                         <div class="alert alert-danger no-print" role="alert">
                             <i class="bi bi-exclamation-triangle me-1"></i>
-                            <strong>Pendaftaran belum dapat disimpan.</strong> Periksa kembali isian yang ditandai.
+                            <strong>Pendaftaran belum dapat disimpan.</strong>
+                            <ul class="mb-0 mt-1 small">
+                                @foreach ($errors->all() as $err)
+                                    <li>{{ $err }}</li>
+                                @endforeach
+                            </ul>
                         </div>
                     @endif
 
                     @if ($kegiatan->is_pendaftaran_dibuka)
                         <div class="card border-0 shadow-sm no-print">
                             <div class="card-body p-4">
-                                <div class="alert alert-light border small mb-4">
-                                    <i class="bi bi-info-circle text-primary me-1"></i>
-                                    <strong>Ketentuan individu &amp; beregu:</strong> Setiap formulir menyimpan data <strong>1 orang peserta</strong>.
-                                    Untuk lomba individu, biarkan kolom <em>Nama Tim</em> kosong. Untuk lomba beregu, daftarkan setiap anggota satu per satu dengan <em>Nama Tim</em> yang sama (email boleh digunakan bersama dalam satu tim).
-                                </div>
-
                                 <form method="POST" action="{{ route('kegiatan.daftar.store', $kegiatan->id) }}" novalidate>
                                     @csrf
 
-                                    {{-- Honeypot anti-spam (disembunyikan dari pengguna) --}}
+                                    {{-- Honeypot anti-spam --}}
                                     <div class="d-none" aria-hidden="true">
                                         <label for="website">Website</label>
                                         <input type="text" name="website" id="website" value="" tabindex="-1" autocomplete="off">
                                     </div>
 
-                                    <div class="row g-3">
-                                        <div class="col-md-6">
-                                            <label for="nama" class="form-label fw-semibold">
-                                                Nama Lengkap Peserta <span class="text-danger">*</span>
+                                    {{-- PILIHAN TIPE PENDAFTARAN --}}
+                                    <div class="mb-4">
+                                        <label class="form-label fw-semibold d-block">Pilih Jenis Pendaftaran</label>
+                                        <div class="btn-group w-100" role="group" aria-label="Jenis Pendaftaran">
+                                            <input type="radio" class="btn-check" name="tipe_pendaftaran" id="tipeIndividu"
+                                                   value="individu" {{ $tipeAktif !== 'beregu' ? 'checked' : '' }}>
+                                            <label class="btn btn-outline-primary" for="tipeIndividu">
+                                                <i class="bi bi-person me-1"></i> Individu (1 Orang)
                                             </label>
-                                            <input type="text" name="nama" id="nama" value="{{ old('nama') }}"
-                                                   class="form-control @error('nama') is-invalid @enderror"
-                                                   placeholder="Sesuai identitas diri" required>
-                                            @error('nama')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
+
+                                            <input type="radio" class="btn-check" name="tipe_pendaftaran" id="tipeBeregu"
+                                                   value="beregu" {{ $tipeAktif === 'beregu' ? 'checked' : '' }}>
+                                            <label class="btn btn-outline-primary" for="tipeBeregu">
+                                                <i class="bi bi-people me-1"></i> Beregu / Tim (Sekaligus)
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    {{-- BAGIAN INDIVIDU --}}
+                                    <div id="sectionIndividu" class="{{ $tipeAktif === 'beregu' ? 'd-none' : '' }}">
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label for="ind_nama" class="form-label fw-semibold">
+                                                    Nama Lengkap Peserta <span class="text-danger">*</span>
+                                                </label>
+                                                <input type="text" name="nama" id="ind_nama" value="{{ old('nama') }}"
+                                                       class="form-control @error('nama') is-invalid @enderror"
+                                                       placeholder="Sesuai identitas diri">
+                                                @error('nama') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <label for="ind_no_hp" class="form-label fw-semibold">
+                                                    Nomor HP / WhatsApp <span class="text-danger">*</span>
+                                                </label>
+                                                <input type="tel" name="no_hp" id="ind_no_hp" value="{{ old('no_hp') }}"
+                                                       class="form-control @error('no_hp') is-invalid @enderror"
+                                                       placeholder="Contoh: 081234567890">
+                                                @error('no_hp') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                            </div>
+
+                                            <div class="col-12">
+                                                <label for="ind_nama_tim" class="form-label fw-semibold">
+                                                    Nama Tim <span class="text-muted fw-normal">(opsional, jika menyusul tim yang sudah ada)</span>
+                                                </label>
+                                                <input type="text" name="nama_tim" id="ind_nama_tim" value="{{ old('nama_tim') }}"
+                                                       class="form-control @error('nama_tim') is-invalid @enderror"
+                                                       placeholder="Kosongkan jika lomba individu">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {{-- BAGIAN BEREGU (MULTI-ANGGOTA SEKALIGUS) --}}
+                                    <div id="sectionBeregu" class="{{ $tipeAktif !== 'beregu' ? 'd-none' : '' }}">
+                                        <div class="alert alert-light border small mb-3">
+                                            <i class="bi bi-info-circle text-primary me-1"></i>
+                                            Seluruh anggota dalam satu tim akan disimpan dalam <strong>satu kali pengiriman</strong> dengan kode kelompok yang sama, dan setiap anggota tetap mendapatkan <strong>kode registrasi (`REG-xxxx`) sendiri</strong>.
                                         </div>
 
-                                        <div class="col-md-6">
-                                            <label for="no_hp" class="form-label fw-semibold">
-                                                Nomor HP / WhatsApp <span class="text-danger">*</span>
+                                        <div class="mb-3">
+                                            <label for="tim_nama" class="form-label fw-semibold">
+                                                Nama Tim <span class="text-danger">*</span>
                                             </label>
-                                            <input type="tel" name="no_hp" id="no_hp" value="{{ old('no_hp') }}"
-                                                   class="form-control @error('no_hp') is-invalid @enderror"
-                                                   placeholder="Contoh: 081234567890" required>
-                                            @error('no_hp')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
+                                            <input type="text" name="nama_tim" id="tim_nama" value="{{ old('nama_tim') }}"
+                                                   class="form-control @error('nama_tim') is-invalid @enderror"
+                                                   placeholder="Contoh: Tim Garuda Banjarbaru">
+                                            @error('nama_tim') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                         </div>
 
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <label class="form-label fw-semibold mb-0">
+                                                Daftar Anggota Tim <span class="text-danger">*</span>
+                                                <span class="text-muted fw-normal small">(minimal 2 orang)</span>
+                                            </label>
+                                            <button type="button" class="btn btn-sm btn-outline-primary" id="btnTambahAnggota">
+                                                <i class="bi bi-plus-lg me-1"></i> Tambah Anggota
+                                            </button>
+                                        </div>
+
+                                        <div id="daftarAnggotaTim" class="d-flex flex-column gap-2 mb-2">
+                                            @foreach ($oldAnggota as $idx => $ang)
+                                                <div class="border rounded p-3 bg-light anggota-row">
+                                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                                        <span class="small fw-semibold text-primary label-anggota">Anggota {{ $idx + 1 }}</span>
+                                                        <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 btn-hapus-anggota">
+                                                            <i class="bi bi-x-lg"></i> Hapus
+                                                        </button>
+                                                    </div>
+                                                    <div class="row g-2">
+                                                        <div class="col-md-5">
+                                                            <input type="text" name="anggota[{{ $idx }}][nama]"
+                                                                   value="{{ $ang['nama'] ?? '' }}"
+                                                                   class="form-control form-control-sm"
+                                                                   placeholder="Nama lengkap anggota *">
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <input type="tel" name="anggota[{{ $idx }}][no_hp]"
+                                                                   value="{{ $ang['no_hp'] ?? '' }}"
+                                                                   class="form-control form-control-sm"
+                                                                   placeholder="No. HP / WA *">
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <input type="text" name="anggota[{{ $idx }}][asal_instansi]"
+                                                                   value="{{ $ang['asal_instansi'] ?? '' }}"
+                                                                   class="form-control form-control-sm"
+                                                                   placeholder="Instansi (opsional)">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+
+                                    {{-- DATA KONTAK BERSAMA --}}
+                                    <div class="row g-3 mt-1">
                                         <div class="col-md-6">
                                             <label for="email" class="form-label fw-semibold">
                                                 Email Aktif <span class="text-danger">*</span>
+                                                <span class="text-muted fw-normal small" id="emailHint">(kontak peserta/tim)</span>
                                             </label>
                                             <input type="email" name="email" id="email" value="{{ old('email') }}"
                                                    class="form-control @error('email') is-invalid @enderror"
                                                    placeholder="nama@contoh.com" required>
-                                            @error('email')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
+                                            @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                         </div>
 
                                         <div class="col-md-6">
-                                            <label for="nama_tim" class="form-label fw-semibold">
-                                                Nama Tim <span class="text-muted fw-normal">(khusus beregu)</span>
-                                            </label>
-                                            <input type="text" name="nama_tim" id="nama_tim" value="{{ old('nama_tim') }}"
-                                                   class="form-control @error('nama_tim') is-invalid @enderror"
-                                                   placeholder="Kosongkan jika lomba individu">
-                                            @error('nama_tim')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-
-                                        <div class="col-12">
                                             <label for="asal_instansi" class="form-label fw-semibold">
                                                 Asal Instansi / Sekolah / Komunitas <span class="text-muted fw-normal">(opsional)</span>
                                             </label>
                                             <input type="text" name="asal_instansi" id="asal_instansi" value="{{ old('asal_instansi') }}"
                                                    class="form-control @error('asal_instansi') is-invalid @enderror"
-                                                   placeholder="Contoh: SMAN 1 Banjarbaru / Kelurahan Landasan Ulin">
-                                            @error('asal_instansi')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
+                                                   placeholder="Contoh: SMAN 1 Banjarbaru">
+                                            @error('asal_instansi') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                         </div>
 
                                         <div class="col-12">
                                             <label for="catatan" class="form-label fw-semibold">
                                                 Catatan Tambahan <span class="text-muted fw-normal">(opsional)</span>
                                             </label>
-                                            <textarea name="catatan" id="catatan" rows="3"
+                                            <textarea name="catatan" id="catatan" rows="2"
                                                       class="form-control @error('catatan') is-invalid @enderror"
                                                       placeholder="Keterangan tambahan jika diperlukan">{{ old('catatan') }}</textarea>
-                                            @error('catatan')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
+                                            @error('catatan') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                         </div>
 
                                         <div class="col-12">
                                             <div class="border rounded bg-light p-3 small text-muted mb-2">
                                                 <i class="bi bi-shield-check text-primary me-1"></i>
-                                                <strong>Pemberitahuan Privasi:</strong> Data nama, email, nomor HP, dan keterangan pendaftaran Anda hanya disimpan untuk keperluan administrasi kegiatan Bidang Pemuda Disporabudpar Kota Banjarbaru dan hanya dapat diakses oleh administrator berwenang. Identitas pendaftar tidak ditampilkan kepada publik.
+                                                <strong>Pemberitahuan Privasi:</strong> Data nama, email, nomor HP, dan keterangan pendaftaran hanya disimpan untuk administrasi kegiatan Bidang Pemuda Disporabudpar Kota Banjarbaru serta hanya dapat diakses oleh pegawai berwenang. Identitas pendaftar tidak ditampilkan kepada publik.
                                             </div>
                                             <div class="form-check">
                                                 <input class="form-check-input @error('persetujuan_data') is-invalid @enderror"
@@ -329,6 +426,94 @@
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        // Toggle Individu / Beregu & disable hidden inputs agar tidak bentrok nama_tim
+        var radioInd = document.getElementById('tipeIndividu');
+        var radioReg = document.getElementById('tipeBeregu');
+        var secInd = document.getElementById('sectionIndividu');
+        var secReg = document.getElementById('sectionBeregu');
+
+        function setDisabled(container, disabled) {
+            if (!container) return;
+            container.querySelectorAll('input, textarea, select').forEach(function (el) {
+                el.disabled = disabled;
+            });
+        }
+
+        function syncMode() {
+            if (!radioInd || !radioReg || !secInd || !secReg) return;
+            var isBeregu = radioReg.checked;
+            secInd.classList.toggle('d-none', isBeregu);
+            secReg.classList.toggle('d-none', !isBeregu);
+            setDisabled(secInd, isBeregu);
+            setDisabled(secReg, !isBeregu);
+        }
+
+        if (radioInd && radioReg) {
+            radioInd.addEventListener('change', syncMode);
+            radioReg.addEventListener('change', syncMode);
+            syncMode();
+        }
+
+        // Dynamic tambah / hapus baris anggota tim
+        var container = document.getElementById('daftarAnggotaTim');
+        var btnTambah = document.getElementById('btnTambahAnggota');
+
+        function reindexRows() {
+            if (!container) return;
+            var rows = container.querySelectorAll('.anggota-row');
+            rows.forEach(function (row, idx) {
+                var label = row.querySelector('.label-anggota');
+                if (label) label.textContent = 'Anggota ' + (idx + 1);
+                row.querySelectorAll('input').forEach(function (input) {
+                    input.name = input.name.replace(/anggota\[\d+\]/, 'anggota[' + idx + ']');
+                });
+                var btnHapus = row.querySelector('.btn-hapus-anggota');
+                if (btnHapus) btnHapus.disabled = rows.length <= 2;
+            });
+        }
+
+        if (btnTambah && container) {
+            btnTambah.addEventListener('click', function () {
+                var rows = container.querySelectorAll('.anggota-row');
+                if (rows.length >= 30) return;
+                var idx = rows.length;
+                var div = document.createElement('div');
+                div.className = 'border rounded p-3 bg-light anggota-row';
+                div.innerHTML =
+                    '<div class="d-flex justify-content-between align-items-center mb-2">' +
+                        '<span class="small fw-semibold text-primary label-anggota">Anggota ' + (idx + 1) + '</span>' +
+                        '<button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 btn-hapus-anggota">' +
+                            '<i class="bi bi-x-lg"></i> Hapus' +
+                        '</button>' +
+                    '</div>' +
+                    '<div class="row g-2">' +
+                        '<div class="col-md-5">' +
+                            '<input type="text" name="anggota[' + idx + '][nama]" class="form-control form-control-sm" placeholder="Nama lengkap anggota *">' +
+                        '</div>' +
+                        '<div class="col-md-3">' +
+                            '<input type="tel" name="anggota[' + idx + '][no_hp]" class="form-control form-control-sm" placeholder="No. HP / WA *">' +
+                        '</div>' +
+                        '<div class="col-md-4">' +
+                            '<input type="text" name="anggota[' + idx + '][asal_instansi]" class="form-control form-control-sm" placeholder="Instansi (opsional)">' +
+                        '</div>' +
+                    '</div>';
+                container.appendChild(div);
+                reindexRows();
+            });
+
+            container.addEventListener('click', function (e) {
+                var btn = e.target.closest('.btn-hapus-anggota');
+                if (!btn) return;
+                var rows = container.querySelectorAll('.anggota-row');
+                if (rows.length <= 2) return;
+                btn.closest('.anggota-row').remove();
+                reindexRows();
+            });
+
+            reindexRows();
+        }
+
+        // Salin kode registrasi
         document.querySelectorAll('.btn-salin-kode').forEach(function (btn) {
             btn.addEventListener('click', function () {
                 var kode = btn.getAttribute('data-kode');

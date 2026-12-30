@@ -58,6 +58,15 @@
                         </select>
                     </div>
                     <div class="col-6 col-md-2">
+                        <label for="asal_instansi" class="form-label small fw-semibold mb-1">Asal Instansi</label>
+                        <select name="asal_instansi" id="asal_instansi" class="form-select">
+                            <option value="">Semua</option>
+                            @foreach ($daftarInstansi as $ins)
+                                <option value="{{ $ins }}" {{ $asalInstansi === $ins ? 'selected' : '' }}>{{ $ins }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-2">
                         <label for="status_kehadiran" class="form-label small fw-semibold mb-1">Kehadiran</label>
                         <select name="status_kehadiran" id="status_kehadiran" class="form-select">
                             <option value="">Semua Status</option>
@@ -74,19 +83,20 @@
                         <label for="tanggal_sampai" class="form-label small fw-semibold mb-1">Daftar Sampai</label>
                         <input type="date" name="tanggal_sampai" id="tanggal_sampai" value="{{ $tanggalSampai }}" class="form-control">
                     </div>
-                    <div class="col-6 col-md-3">
-                        <label for="q" class="form-label small fw-semibold mb-1">Cari</label>
-                        <div class="d-flex gap-2">
-                            <input type="text" name="q" id="q" value="{{ $search }}"
-                                   class="form-control" placeholder="Nama, HP, tim...">
-                            <button type="submit" class="btn btn-primary" title="Terapkan Filter">
-                                <i class="bi bi-funnel"></i>
-                            </button>
-                            @if ($kegiatanId !== null || $statusKehadiran !== null || $tanggalDari !== null || $tanggalSampai !== null || $search !== '')
-                                <a href="{{ route('admin.laporan.pendaftar') }}" class="btn btn-outline-secondary">Reset</a>
-                            @endif
-                        </div>
+                    <div class="col-12 col-md-1 d-flex gap-1">
+                        <button type="submit" class="btn btn-primary w-100" title="Terapkan Filter">
+                            <i class="bi bi-funnel"></i>
+                        </button>
                     </div>
+                    <div class="col-12 col-md-4">
+                        <input type="text" name="q" id="q" value="{{ $search }}"
+                               class="form-control form-control-sm" placeholder="Cari nama, HP, email, tim...">
+                    </div>
+                    @if ($kegiatanId !== null || $statusKehadiran !== null || $asalInstansi !== null || $tanggalDari !== null || $tanggalSampai !== null || $search !== '')
+                        <div class="col-auto">
+                            <a href="{{ route('admin.laporan.pendaftar') }}" class="btn btn-sm btn-outline-secondary">Reset Filter</a>
+                        </div>
+                    @endif
                 </form>
             </div>
         </div>

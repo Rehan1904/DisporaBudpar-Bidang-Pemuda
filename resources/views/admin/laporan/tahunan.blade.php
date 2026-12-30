@@ -155,11 +155,37 @@
 
         <p class="small text-muted mb-3">
             Total dokumentasi tahun {{ $tahun }}: <strong>{{ $dokTahunTotal }}</strong> foto
-            ({{ $dokTahunTerkait }} terkait kegiatan, {{ $dokTahunUmum }} galeri umum).
+            ({{ $dokTahunTerkait }} terkait kegiatan, {{ $dokTahunUmum }} galeri umum).<br>
+            Komposisi pendaftar tahun {{ $tahun }}: <strong>{{ $jumlahIndividuTahun }}</strong> individu, <strong>{{ $jumlahBereguTahun }}</strong> beregu |
+            Tidak Hadir: <strong>{{ $totalTidakHadirTahun }}</strong>.
         </p>
 
+        @if ($instansiTahun->isNotEmpty())
+            <h3 class="h6 fw-bold mb-2">C. Peserta Tahun {{ $tahun }} Berdasarkan Asal Instansi</h3>
+            <div class="table-responsive mb-4">
+                <table class="table table-bordered table-sm report-table mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 45px;" class="text-center">No</th>
+                            <th>Asal Sekolah / Instansi / Komunitas</th>
+                            <th style="width: 110px;" class="text-center">Jumlah</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($instansiTahun as $i => $row)
+                            <tr>
+                                <td class="text-center">{{ $i + 1 }}</td>
+                                <td>{{ $row['instansi'] }}</td>
+                                <td class="text-center fw-semibold">{{ $row['total'] }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+
         {{-- TABEL RINCIAN KEGIATAN TAHUN TERPILIH --}}
-        <h3 class="h6 fw-bold mb-2">C. Rincian Kegiatan &amp; Proporsi Pendaftar Antar Kegiatan ({{ $tahun }})</h3>
+        <h3 class="h6 fw-bold mb-2">{{ $instansiTahun->isNotEmpty() ? 'D' : 'C' }}. Rincian Kegiatan &amp; Proporsi Pendaftar Antar Kegiatan ({{ $tahun }})</h3>
         <div class="table-responsive">
             <table class="table table-bordered table-sm report-table mb-0">
                 <thead class="table-light">

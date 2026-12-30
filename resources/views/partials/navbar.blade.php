@@ -22,27 +22,29 @@
         </button>
 
         <div class="collapse navbar-collapse" id="navbarPublic">
-            <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+            <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-lg-1">
                 <li class="nav-item">
                     <a class="nav-link {{ request()->is('/') ? 'active fw-semibold' : '' }}" href="{{ url('/') }}">Beranda</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->is('anggota*') ? 'active fw-semibold' : '' }}" href="{{ route('anggota.index') }}">Daftar Anggota</a>
+                    <a class="nav-link {{ request()->is('kegiatan*') ? 'active fw-semibold text-primary' : 'fw-semibold' }}" href="{{ route('kegiatan.index') }}">Kegiatan</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->is('kegiatan*') ? 'active fw-semibold' : '' }}" href="{{ route('kegiatan.index') }}">Kegiatan</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->is('pendaftaran*') ? 'active fw-semibold' : '' }}" href="{{ route('pendaftaran.index') }}">Pendaftaran</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->is('cek-pendaftaran*') ? 'active fw-semibold' : '' }}" href="{{ route('cek-pendaftaran.index') }}">Cek Pendaftaran</a>
+                    <a class="nav-link {{ request()->is('pendaftaran*') ? 'active fw-semibold text-primary' : 'fw-semibold' }}" href="{{ route('pendaftaran.index') }}">Pendaftaran</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link {{ request()->is('dokumentasi*') ? 'active fw-semibold' : '' }}" href="{{ route('dokumentasi.index') }}">Dokumentasi</a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link {{ request()->is('anggota*') ? 'active fw-semibold' : '' }}" href="{{ route('anggota.index') }}">Anggota</a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link {{ request()->is('tentang*') ? 'active fw-semibold' : '' }}" href="{{ route('tentang.index') }}">Tentang</a>
+                </li>
+                <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+                    <a class="btn btn-sm {{ request()->is('cek-pendaftaran*') ? 'btn-primary' : 'btn-outline-primary' }} px-3" href="{{ route('cek-pendaftaran.index') }}">
+                        <i class="bi bi-search me-1"></i>Cek Pendaftaran
+                    </a>
                 </li>
             </ul>
         </div>
