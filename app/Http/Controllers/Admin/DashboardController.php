@@ -12,17 +12,26 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $totalPendaftar = PendaftarKegiatan::count();
-        $totalHadir     = PendaftarKegiatan::hadir()->count();
-        $kegiatanDibuka = Kegiatan::pendaftaranDibuka()->count();
+        $totalPendaftar      = PendaftarKegiatan::count();
+        $totalHadir          = PendaftarKegiatan::hadir()->count();
+        $totalTidakHadir     = PendaftarKegiatan::tidakHadir()->count();
+        $totalBelumDicatat   = PendaftarKegiatan::belumDicatat()->count();
+        $kegiatanDibuka      = Kegiatan::pendaftaranDibuka()->count();
 
         $statistik = [
             [
-                'label'  => 'Total Anggota',
-                'jumlah' => Anggota::count(),
-                'icon'   => 'bi-people',
+                'label'  => 'Pendaftaran Dibuka',
+                'jumlah' => $kegiatanDibuka,
+                'icon'   => 'bi-unlock',
+                'warna'  => 'success',
+                'url'    => route('admin.kegiatan.index', ['status_pendaftaran' => 'dibuka']),
+            ],
+            [
+                'label'  => 'Total Pendaftar',
+                'jumlah' => $totalPendaftar,
+                'icon'   => 'bi-person-plus',
                 'warna'  => 'primary',
-                'url'    => route('admin.anggota.index'),
+                'url'    => route('admin.pendaftaran.index'),
             ],
             [
                 'label'  => 'Total Kegiatan',
@@ -30,13 +39,6 @@ class DashboardController extends Controller
                 'icon'   => 'bi-calendar-event',
                 'warna'  => 'info',
                 'url'    => route('admin.kegiatan.index'),
-            ],
-            [
-                'label'  => 'Pendaftaran Dibuka',
-                'jumlah' => $kegiatanDibuka,
-                'icon'   => 'bi-unlock',
-                'warna'  => 'success',
-                'url'    => route('admin.kegiatan.index', ['status_pendaftaran' => 'dibuka']),
             ],
             [
                 'label'  => 'Jumlah Dokumentasi',
@@ -63,6 +65,8 @@ class DashboardController extends Controller
                 return $k;
             });
 
+        $kegiatanTerbanyak = $perbandinganPendaftar->firstWhere('pendaftar_count', '>', 0);
+
         $kegiatanTerbaru = Kegiatan::withCount(['pendaftar', 'dokumentasi'])
             ->orderByDesc('tanggal')
             ->limit(5)
@@ -74,7 +78,10 @@ class DashboardController extends Controller
             'statistik',
             'totalPendaftar',
             'totalHadir',
+            'totalTidakHadir',
+            'totalBelumDicatat',
             'kegiatanDibuka',
+            'kegiatanTerbanyak',
             'perbandinganPendaftar',
             'kegiatanTerbaru',
             'anggotaTerbaru'

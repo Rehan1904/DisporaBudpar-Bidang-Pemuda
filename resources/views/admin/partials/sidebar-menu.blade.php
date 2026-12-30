@@ -68,6 +68,18 @@
         </a>
     </li>
     <li>
+        <a href="{{ route('admin.laporan.kehadiran') }}"
+           class="admin-nav-link {{ request()->routeIs('admin.laporan.kehadiran') ? 'active' : '' }}">
+            <i class="bi bi-card-checklist"></i> <span>Daftar Hadir</span>
+        </a>
+    </li>
+    <li>
+        <a href="{{ route('admin.laporan.partisipasi') }}"
+           class="admin-nav-link {{ request()->routeIs('admin.laporan.partisipasi') ? 'active' : '' }}">
+            <i class="bi bi-bar-chart-line"></i> <span>Laporan Partisipasi</span>
+        </a>
+    </li>
+    <li>
         <a href="{{ route('admin.laporan.dokumentasi') }}"
            class="admin-nav-link {{ request()->routeIs('admin.laporan.dokumentasi') ? 'active' : '' }}">
             <i class="bi bi-images"></i> <span>Laporan Dokumentasi</span>

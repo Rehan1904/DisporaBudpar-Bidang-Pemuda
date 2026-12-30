@@ -31,6 +31,7 @@ class PendaftarKegiatan extends Model
         'email',
         'no_hp',
         'nama_tim',
+        'kode_kelompok',
         'asal_instansi',
         'catatan',
         'status_kehadiran',
